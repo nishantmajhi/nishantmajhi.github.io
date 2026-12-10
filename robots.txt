@@ -1,0 +1,27 @@
+# Crawlers read robots.txt only at the root of a host, so this file, from
+# the user site, also speaks for every project site under
+# nishantmajhi.github.io/<repository>/. secret-prompts, served at
+# /secret-prompts/, is private.
+
+User-agent: *
+Disallow: /secret-prompts/
+
+# This site's sitemap, then each project site's. A project site's own
+# robots.txt is never read, so this is the only place its sitemap is named.
+Sitemap: https://nishantmajhi.github.io/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/DSA/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/ReFlow/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/Hostile-Horizon/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/Tunnel-Arcade/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/torrondola/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/wordweave/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/games/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/SE-Term-Of-The-Day/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/Saffa-Sungur/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/assignmentwizard/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/diffPad/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/Magic_ReWrite/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/Icon-Forge/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/PDF-Splice/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/MIWIM/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/MDview/sitemap.xml

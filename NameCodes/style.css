@@ -1,0 +1,582 @@
+@import url("https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap");
+
+:root {
+  /* airport signage: black on yellow */
+  --yellow: #ffd200;
+  --ink: #121212;
+  --panel: #141414;
+  --line: #2c2a24;
+  --cream: #fff3c4;
+  --gold: #a8892a;
+  --gold-dim: #5c4c1b;
+  --good: #2fbf71;
+  --bad: #ff5a4f;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--mono);
+  min-height: 100vh;
+  padding: clamp(20px, 4vw, 44px) clamp(14px, 4vw, 28px) 64px;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ink);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cream);
+}
+::-webkit-scrollbar-corner {
+  background: var(--ink);
+}
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--yellow) var(--ink);
+  }
+}
+
+.wrap {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(3.4rem, 12.5vw, 7.6rem);
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  margin: 0 0 clamp(22px, 4vw, 34px);
+}
+h1 .hollow {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--ink);
+}
+.label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* -- the boarding pass ------------------------------------------------ */
+
+.pass {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  background: var(--panel);
+  color: var(--cream);
+  border-radius: 16px;
+}
+/* the tear line, with a bite out of the card at each end */
+.pass::before,
+.pass::after {
+  content: "";
+  position: absolute;
+  right: 290px;
+  width: 26px;
+  height: 26px;
+  margin-right: -13px;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+.pass::before {
+  top: -13px;
+}
+.pass::after {
+  bottom: -13px;
+}
+
+.main {
+  padding: 24px 30px 28px;
+  min-width: 0;
+}
+.passhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.passhead .carrier {
+  color: var(--yellow);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 4px;
+}
+.field input {
+  width: 100%;
+  padding: 0 0 6px;
+  border: 0;
+  border-bottom: 3px solid var(--cream);
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: var(--cream);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(2.4rem, 7vw, 3.4rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  transition: border-color 0.15s;
+}
+.field input:focus {
+  border-color: var(--yellow);
+}
+.field input::placeholder {
+  color: var(--gold-dim);
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 42px;
+  margin-top: 20px;
+}
+.tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 40px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.tile.kept {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.tile.dropped {
+  border: 1.5px dashed var(--gold-dim);
+  color: var(--gold-dim);
+  text-decoration: line-through;
+}
+.tile.merged {
+  min-width: 0;
+  height: auto;
+  margin-left: -2px;
+  padding: 0 2px;
+  font-size: 0.7rem;
+  color: var(--gold-dim);
+  text-decoration: line-through;
+}
+.empty-hint {
+  color: var(--gold-dim);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hint {
+  display: none;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+  color: var(--gold);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hint.show {
+  display: flex;
+}
+.hint span:first-child {
+  color: var(--yellow);
+}
+
+/* -- the stub: where the name is going -------------------------------- */
+
+.stub {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 22px 20px;
+  border-left: 2px dashed var(--gold-dim);
+}
+.output-grid {
+  display: flex;
+  flex-direction: column;
+}
+.output-grid:empty::before {
+  content: "TO";
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+}
+.output-grid:empty::after {
+  content: "– – – –";
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 4.2rem;
+  line-height: 1.1;
+  color: var(--gold-dim);
+  white-space: nowrap;
+}
+
+.code-card .label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.code-card .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+}
+.code-card .status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.code-card .status.available {
+  color: var(--good);
+}
+.code-card .status.taken {
+  color: var(--bad);
+}
+.code-card .code {
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.code-card.is-primary .code {
+  margin: 6px 0 12px;
+  color: var(--yellow);
+  font-size: 4.6rem;
+}
+.code-card:not(.is-primary) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.code-card:not(.is-primary) .label {
+  grid-column: 1 / -1;
+}
+.code-card:not(.is-primary) .code {
+  margin-top: 6px;
+  color: var(--cream);
+  font-size: 2.3rem;
+}
+
+.use-btn {
+  width: 100%;
+  padding: 11px 12px;
+  border: 2px solid var(--yellow);
+  border-radius: 6px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.use-btn:hover {
+  background: var(--cream);
+  border-color: var(--cream);
+}
+.code-card:not(.is-primary) .use-btn {
+  width: auto;
+  margin-top: 6px;
+  padding: 8px 10px;
+  background: none;
+  color: var(--yellow);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+}
+.code-card:not(.is-primary) .use-btn:hover {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--ink);
+}
+.use-btn:disabled,
+.code-card:not(.is-primary) .use-btn:disabled {
+  background: none;
+  border-color: var(--line);
+  color: var(--gold-dim);
+  cursor: not-allowed;
+}
+
+.barcode {
+  height: 34px;
+  margin-top: auto;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--gold) 0 2px,
+    transparent 2px 5px,
+    var(--gold) 5px 6px,
+    transparent 6px 8px,
+    var(--gold) 8px 11px,
+    transparent 11px 13px,
+    var(--gold) 13px 14px,
+    transparent 14px 18px
+  );
+}
+.stub .barcode {
+  margin-top: 20px;
+}
+.stub .output-grid {
+  flex: 1;
+}
+
+/* -- the board of codes already taken -------------------------------- */
+
+.board {
+  margin-top: 34px;
+  padding: 22px 26px 26px;
+  background: var(--panel);
+  color: var(--cream);
+  border-radius: 16px;
+}
+.boardhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.boardhead h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1.7rem;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+.count {
+  min-width: 28px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+/* a split-flap tile: one code, hinged across the middle */
+.chip,
+.chips-empty i {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 86px;
+  height: 42px;
+  padding: 0 10px 0 14px;
+  border-radius: 4px;
+  background: #1f1f1f;
+}
+.chips-empty i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: #0a0a0a;
+}
+.chip span {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+  color: var(--cream);
+}
+.chip button {
+  position: relative;
+  z-index: 1;
+  margin-left: auto;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.chip button:hover {
+  color: var(--bad);
+}
+.chips-empty {
+  display: flex;
+  gap: 8px;
+}
+
+.dir-add {
+  display: flex;
+  gap: 8px;
+}
+.dir-add input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1.5px dashed var(--gold-dim);
+  border-radius: 6px;
+  outline: none;
+  background: none;
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.dir-add input:focus {
+  border-color: var(--yellow);
+  border-style: solid;
+}
+.dir-add input::placeholder {
+  color: var(--gold-dim);
+}
+.dir-add button {
+  padding: 0 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.dir-add button:hover {
+  background: var(--cream);
+}
+
+/* -- the small print -------------------------------------------------- */
+
+details {
+  margin-top: 34px;
+  padding: 16px 0;
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.7;
+}
+summary {
+  cursor: pointer;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 1.4rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+details p {
+  margin: 12px 0 0;
+}
+details code {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--yellow);
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+
+@media (max-width: 720px) {
+  .pass {
+    grid-template-columns: 1fr;
+  }
+  .pass::before,
+  .pass::after {
+    display: none;
+  }
+  .main {
+    padding: 20px 20px 24px;
+  }
+  .stub {
+    border-left: 0;
+    border-top: 2px dashed var(--gold-dim);
+    padding: 20px;
+  }
+  .board {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+}
+body > .wrap > :focus-visible,
+details :focus-visible {
+  outline-color: var(--ink);
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}

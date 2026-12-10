@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Name Codes</title>
+    <meta name="description" content="Turns a first name into a short code of its consonants, with a longer alternate, and marks the codes already taken in your list." />
+    <link rel="canonical" href="https://nishantmajhi.github.io/NameCodes/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Manish Majhi" />
+    <meta property="og:url" content="https://nishantmajhi.github.io/NameCodes/" />
+    <meta property="og:title" content="Name Codes" />
+    <meta property="og:description" content="Turns a first name into a short code of its consonants, with a longer alternate, and marks the codes already taken in your list." />
+    <meta property="og:image" content="https://nishantmajhi.github.io/assets/thumbs/namecodes.png" />
+    <meta property="og:image:width" content="1358" />
+    <meta property="og:image:height" content="602" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Name Codes" />
+    <meta name="twitter:description" content="Turns a first name into a short code of its consonants, with a longer alternate, and marks the codes already taken in your list." />
+    <meta name="twitter:image" content="https://nishantmajhi.github.io/assets/thumbs/namecodes.png" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Shortening<br /><span class="hollow">now</span> your name.</h1>
+
+      <div class="pass">
+        <div class="main">
+          <div class="passhead">
+            <span class="label">Boarding pass</span>
+            <span class="carrier">✈ NC</span>
+          </div>
+
+          <div class="field">
+            <label class="label" for="firstName">From</label>
+            <input
+              id="firstName"
+              type="text"
+              placeholder="Govinda"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="strip" id="strip">
+            <span class="empty-hint">Type a first name</span>
+          </div>
+
+          <div class="hint" id="hint">
+            <span>!</span
+            ><span
+              >This code has no vowels at all - the alternate restores one if it
+              reads too dense.</span
+            >
+          </div>
+        </div>
+
+        <div class="stub">
+          <div class="output-grid" id="output"></div>
+          <div class="barcode" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="boardhead">
+          <h2>Taken</h2>
+          <span class="count" id="takenCount">0</span>
+        </div>
+        <div class="chips" id="chips">
+          <span class="chips-empty"><i></i><i></i><i></i></span>
+        </div>
+        <div class="dir-add">
+          <input
+            id="dirInput"
+            type="text"
+            placeholder="+ Add a code, e.g. GVND"
+            aria-label="Add a code already in use"
+          />
+          <button id="dirAdd">Add</button>
+        </div>
+      </div>
+
+      <details>
+        <summary>How the code is generated</summary>
+        <p>
+          The first letter is always kept, consonant or vowel - it anchors the
+          code. Every consonant in the name is kept. An internal vowel (anything
+          not at the very start or very end of the name) is dropped.
+        </p>
+        <p>
+          Paired letters that represent a single sound in Romanized spelling -
+          <code>sh kh th dh gh ph bh jh ch chh ksh gy ny</code> - are merged
+          into one letter before the drop step runs, so the second letter of the
+          pair isn't counted as a separate deletion.
+        </p>
+        <p>
+          The result is capped at 4 letters. If the natural result is longer,
+          it's trimmed from the right and the untrimmed version is offered as a
+          fallback for resolving collisions.
+        </p>
+      </details>
+    </div>
+
+    <script src="codes.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

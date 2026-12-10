@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recursion in Multiplication</title>
+  <meta name="description" content="Long multiplication with nothing but an adder and a lookup table, worked step by step, with a count of the additions it takes." />
+  <link rel="canonical" href="https://nishantmajhi.github.io/recursion-in-multiplication/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Manish Majhi" />
+  <meta property="og:url" content="https://nishantmajhi.github.io/recursion-in-multiplication/" />
+  <meta property="og:title" content="Recursion in Multiplication" />
+  <meta property="og:description" content="Long multiplication with nothing but an adder and a lookup table, worked step by step, with a count of the additions it takes." />
+  <meta property="og:image" content="https://nishantmajhi.github.io/assets/thumbs/recursion-in-multiplication.png" />
+  <meta property="og:image:width" content="1358" />
+  <meta property="og:image:height" content="602" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Recursion in Multiplication" />
+  <meta name="twitter:description" content="Long multiplication with nothing but an adder and a lookup table, worked step by step, with a count of the additions it takes." />
+  <meta name="twitter:image" content="https://nishantmajhi.github.io/assets/thumbs/recursion-in-multiplication.png" />
+  <meta name="description" content="How to multiply two numbers on a processor that has an adder, memory, and nothing else." />
+  <link rel="icon" href="favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Global paper-fiber grain overlay -->
+  <div class="riso-grain" aria-hidden="true"></div>
+
+  <!-- Press Bar: Riso ink drum swatches & registration shift toggle -->
+  <div class="press-bar">
+    <div class="press-bar-left">
+      <span class="reg-mark" aria-hidden="true"><span></span></span>
+      <span>RISO PRESS SHEET · 4-DRUM OVERPRINT</span>
+      <span class="drum-swatches" title="Spot ink drums: Federal Blue, Vermilion, Teal, Sunflower, Fluoro Pink">
+        <span class="swatch swatch--blue"></span>
+        <span class="swatch swatch--orange"></span>
+        <span class="swatch swatch--teal"></span>
+        <span class="swatch swatch--yellow"></span>
+        <span class="swatch swatch--pink"></span>
+      </span>
+    </div>
+    <div class="press-bar-right">
+      <button type="button" class="reg-toggle" id="regToggle" aria-pressed="false" title="Toggle exaggerated Risograph ink misregistration">
+        Drum Shift: Normal
+      </button>
+    </div>
+  </div>
+
+  <!-- Masthead -->
+  <header class="masthead">
+    <!-- Decorative Riso Overprint Paper-Cutout Collage -->
+    <div class="masthead-collage" aria-hidden="true">
+      <svg viewBox="0 0 280 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="risoDotsBlue" width="7" height="7" patternUnits="userSpaceOnUse">
+            <circle cx="3" cy="3" r="1.4" fill="#184E9E" />
+          </pattern>
+          <pattern id="risoDotsOrange" width="6" height="6" patternUnits="userSpaceOnUse">
+            <circle cx="2.5" cy="2.5" r="1.25" fill="#E84A27" />
+          </pattern>
+        </defs>
+        <!-- Layered overprint paper shapes with multiply blend -->
+        <g class="collage-overprint">
+          <!-- Sunflower yellow hand-cut diamond -->
+          <polygon points="150,12 252,44 236,144 128,122" fill="#F2BE32" opacity="0.82" />
+          <!-- Federal blue halftone circle -->
+          <circle cx="118" cy="126" r="68" fill="url(#risoDotsBlue)" />
+          <!-- Vermilion orange punched triangle -->
+          <polygon points="172,56 266,184 124,196" fill="#E84A27" opacity="0.72" />
+          <!-- Teal strip with punched holes -->
+          <path d="M22,64 L164,46 L170,84 L28,102 Z" fill="#007A67" opacity="0.75" />
+          <circle cx="48" cy="79" r="5" fill="#F4EDE0" />
+          <circle cx="76" cy="75" r="5" fill="#F4EDE0" />
+          <circle cx="104" cy="71" r="5" fill="#F4EDE0" />
+          <!-- Fluoro pink halftone square -->
+          <rect x="192" y="130" width="54" height="54" transform="rotate(11 192 130)" fill="url(#risoDotsOrange)" />
+        </g>
+        <!-- Crop registration marks -->
+        <path d="M10,20 H26 M18,12 V28" stroke="#1E1D1B" stroke-width="1.2" opacity="0.6" />
+        <path d="M254,196 H270 M262,188 V204" stroke="#1E1D1B" stroke-width="1.2" opacity="0.6" />
+      </svg>
+    </div>
+
+    <div class="masthead-inner">
+      <div class="eyebrow">Computer arithmetic · working paper</div>
+      <h1>Recursion in <em>multiplication</em></h1>
+      <p class="standfirst">Multiplying two numbers on a processor that can only add.</p>
+
+      <!-- CUTOUT #1: DECKLED / HAND-TORN PAPER EDGE (Abstract) -->
+      <div class="cutout-drop-deckled">
+        <div class="cutout-deckled" aria-label="Abstract">
+          <span class="abstract-label">Abstract</span>
+          <p>
+            This paper shows how to multiply two whole numbers on a very simple processor. The processor only has an adder and memory. It cannot multiply, divide, subtract, or shift. It stores numbers as regular decimal digits.
+          </p>
+          <p>
+            We have to solve two problems. First, we need to make multiples of a number without multiplying. We do this with nine simple additions, building each new multiple from earlier ones. Second, we need to handle place value (the tens, hundreds, and thousands columns). We solve this by skipping the math completely. Instead, we just write each value further along in memory.
+          </p>
+          <p>
+            Next, we test if we can drop the decimal storage rule. We find that we cannot. Dropping it does not make this method faster. It makes the method pointless. You can check all our numbers yourself with the code below.
+          </p>
+        </div>
+      </div>
+
+      <!-- CUTOUT #2: PERFORATED STAMP / TICKET STUB (Byline Strip) -->
+      <div class="cutout-perforated-wrap">
+        <div class="cutout-perforated">
+          <div class="byline-grid">
+            <div class="byline-item">
+              <span class="byline-k">Operations available</span>
+              <span class="byline-v">add, load, store</span>
+            </div>
+            <div class="byline-item">
+              <span class="byline-k">Additions to build the table</span>
+              <span class="byline-v">nine</span>
+            </div>
+            <div class="byline-item">
+              <span class="byline-k">Shift operations</span>
+              <span class="byline-v">none</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Shell -->
+  <div class="shell">
+    <!-- Sticky Table of Contents -->
+    <nav class="toc" aria-label="Table of contents">
+      <h2 class="toc-heading">Contents</h2>
+      <ol>
+        <li><a href="#machine">The processor</a></li>
+        <li><a href="#problem">The problem</a></li>
+        <li><a href="#chain">Building the multiples</a></li>
+        <li><a href="#shift">Removing place value</a></li>
+        <li><a href="#algo">The method</a></li>
+        <li><a href="#demo">Try it</a></li>
+        <li><a href="#cost">How much it costs</a></li>
+        <li><a href="#code">The program</a></li>
+        <li><a href="#lit">Related work</a></li>
+        <li><a href="#assess">What is new</a></li>
+        <li><a href="#verify">Check it yourself</a></li>
+        <li><a href="#refs">References</a></li>
+      </ol>
+    </nav>
+
+    <!-- Paper Body -->
+    <main class="paper">
+
+      <!-- ================================================================
+           SECTION 01: THE PROCESSOR
+           ================================================================ -->
+      <section class="sec" id="machine">
+        <span class="sec-kicker">Section 01</span>
+        <h2>The processor</h2>
+        <p>
+          Everything in this paper depends on how the processor stores numbers. We will explain that first. If we leave this unclear, a hidden multiplication can easily slip in.
+        </p>
+
+        <!-- CUTOUT #3: CRAFT-KNIFE CHAMFERED SPEC SHEET -->
+        <div class="cutout-drop-chamfer">
+          <div class="cutout-chamfer">
+            <h3 class="spec-title">The machine we are designing for</h3>
+            <dl class="spec-dl">
+              <dt>Counting</dt>
+              <dd>In tens, the way people count. Digits are <code>0</code> to <code>9</code>.</dd>
+              <dt>Storage</dt>
+              <dd>A number is a list of digits in memory, one digit per slot. Slot <code>0</code> holds the ones digit, slot <code>1</code> the tens digit, and so on.</dd>
+              <dt>Arithmetic</dt>
+              <dd>It can add two digits and carry. That is all.</dd>
+              <dt>Memory</dt>
+              <dd>It can read and write a slot at a given position.</dd>
+              <dt>Missing</dt>
+              <dd>No multiply, no divide, no subtract, no shift.</dd>
+            </dl>
+          </div>
+        </div>
+
+        <p>Two key ideas come from this setup. The rest of the paper builds on them.</p>
+        <p>
+          <strong>Carrying does not need subtraction.</strong> Sometimes two digits add up to a number between <code>10</code> and <code>19</code>. The usual way to get back to <code>0..9</code> is to subtract 10. Instead, we add 6 and keep the bottom four bits: <code>(value + 6) &amp; 15</code>. This gives <code>value − 10</code>, and the carry bit shows up on its own. Carrying only uses addition.
+        </p>
+        <p>
+          <strong>Multiplying by ten takes no math.</strong> Each digit sits in its own memory slot. To move a number one place to the left, we just start writing one slot further along. We use this trick in Section 4.
+        </p>
+
+        <h3>Why decimal storage matters</h3>
+        <p>
+          What if we store numbers in binary (as 0s and 1s) instead of decimal digits? In binary, moving one decimal place is no longer a simple memory step. It takes real math. We tested 4,000 random pairs of 32-bit numbers in binary storage. Here is the average number of additions for each base:
+        </p>
+
+        <div class="table-scroll">
+          <table class="riso-table">
+            <thead>
+              <tr>
+                <th>Base</th>
+                <th>Multiples needed</th>
+                <th class="num">Additions</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>2</code></td>
+                <td>none</td>
+                <td class="num">44.5</td>
+                <td class="note">no table at all</td>
+              </tr>
+              <tr class="row-best">
+                <td><code>4</code></td>
+                <td>2</td>
+                <td class="num">42.5</td>
+                <td class="note">the best of these</td>
+              </tr>
+              <tr>
+                <td><code>8</code></td>
+                <td>6</td>
+                <td class="num">42.7</td>
+                <td class="note"></td>
+              </tr>
+              <tr>
+                <td><code>16</code></td>
+                <td>14</td>
+                <td class="num">43.7</td>
+                <td class="note">the table now costs more than it saves</td>
+              </tr>
+              <tr class="row-worst">
+                <td><code>10</code></td>
+                <td>8</td>
+                <td class="num">48.9</td>
+                <td class="note">the worst option here</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          On binary storage, base 10 is the slowest choice. It takes <code>48.9</code> additions, compared to <code>42.5</code> for base 4 and <code>44.5</code> for plain binary. People do not use decimal storage for raw speed. Multiplying 32-bit numbers takes about 200 decimal digit additions, versus about 44 binary word additions. Decimal storage exists because binary cannot store fractions like <code>0.1</code> accurately. That accuracy is vital for money, taxes, and accounting (see IEEE 754-2008 and IBM decimal hardware in Section 9).
+        </p>
+      </section>
+
+      <!-- ================================================================
+           SECTION 02: THE PROBLEM
+           ================================================================ -->
+      <section class="sec" id="problem">
+        <span class="sec-kicker">Section 02</span>
+        <h2>The problem</h2>
+        <p>
+          Consider <code>726 × 25</code>. You could add 726 to itself 25 times, and that works. However, the work grows with the <em>size</em> of the second number. A six-digit number could need up to a million additions. Long multiplication avoids this by breaking the job into one piece for each digit:
+        </p>
+
+        <!-- PERFORATED EQUATION TICKET -->
+        <div class="cutout-perforated-wrap eqn-ticket-wrap">
+          <div class="cutout-perforated eqn-ticket">
+            726 <span class="op">×</span> 25 &nbsp;=&nbsp; 726<span class="op">×</span>5 &nbsp;<span class="op">+</span>&nbsp; 726<span class="op">×</span>2 <span class="op">×</span> <span class="place">10</span>
+          </div>
+        </div>
+
+        <p>That leaves two clear problems to solve:</p>
+        <ol>
+          <li>Find <code>726×5</code> and <code>726×2</code> without multiplying. Section 3 shows how.</li>
+          <li>Multiply by ten without shifting. Section 4 shows how.</li>
+        </ol>
+        <p>
+          We could store a 10×10 times table in memory and look up each digit pair, like early computers did. We skip that option here. We want to see how the processor can build these multiples using only its adder.
+        </p>
+      </section>
+
+      <!-- ================================================================
+           SECTION 03: BUILDING THE MULTIPLES
+           ================================================================ -->
+      <section class="sec" id="chain">
+        <span class="sec-kicker">Section 03</span>
+        <h2>Building the multiples</h2>
+        <p>
+          We put the first number <code>x</code> into row <code>t[1]</code>. From there, we only need its single-digit multiples, from <code>2x</code> to <code>9x</code>. Instead of adding <code>x</code> over and over, we add two rows we already made. In math, this is called an <em>addition chain</em> (specifically, a shortest Brauer chain).
+        </p>
+
+        <!-- CUTOUT #4: PINKING-SHEARS ZIG-ZAG CUT (Addition Chain Diagram) -->
+        <div class="cutout-pinking">
+          <div class="chain-header">
+            <h3>The eight-addition chain (rows 2 through 9)</h3>
+            <span class="chain-badge">t[1] = 726 · 8 adds</span>
+          </div>
+          <div class="chain-diagram">
+            <div class="chain-node">
+              <span class="chain-k">2x</span>
+              <span class="chain-eq">t[1] + t[1]</span>
+              <span class="chain-ex">1,452</span>
+            </div>
+            <div class="chain-node">
+              <span class="chain-k">3x</span>
+              <span class="chain-eq">t[1] + t[2]</span>
+              <span class="chain-ex">2,178</span>
+            </div>
+            <div class="chain-node">
+              <span class="chain-k">4x</span>
+              <span class="chain-eq">t[2] + t[2]</span>
+              <span class="chain-ex">2,904</span>
+            </div>
+            <div class="chain-node">
+              <span class="chain-k">5x</span>
+              <span class="chain-eq">t[1] + t[4]</span>
+              <span class="chain-ex">3,630</span>
+            </div>
+            <div class="chain-node">
+              <span class="chain-k">6x</span>
+              <span class="chain-eq">t[3] + t[3]</span>
+              <span class="chain-ex">4,356</span>
+            </div>
+            <div class="chain-node chain-node--tricky">
+              <span class="chain-k">7x</span>
+              <span class="chain-eq">t[1] + t[6]</span>
+              <span class="chain-ex">5,082</span>
+            </div>
+            <div class="chain-node">
+              <span class="chain-k">8x</span>
+              <span class="chain-eq">t[4] + t[4]</span>
+              <span class="chain-ex">5,808</span>
+            </div>
+            <div class="chain-node">
+              <span class="chain-k">9x</span>
+              <span class="chain-eq">t[3] + t[6]</span>
+              <span class="chain-ex">6,534</span>
+            </div>
+          </div>
+        </div>
+
+        <p>
+          Each multiple from <code>2</code> to <code>9</code> takes just one addition of two earlier rows. That makes eight additions in total (or nine if you count setting up <code>t[1]</code> from zero). Notice that row <code>7</code> is the odd one out. Doubling easily reaches <code>2, 4, 8</code> and <code>3, 6, 9</code>. Since <code>7</code> has no doubling path, we make it with <code>1 + 6</code>.
+        </p>
+      </section>
+
+      <!-- ================================================================
+           SECTION 04: REMOVING PLACE VALUE
+           ================================================================ -->
+      <section class="sec" id="shift">
+        <span class="sec-kicker">Section 04</span>
+        <h2>Removing place value</h2>
+        <p>
+          Adding a zero to the end of a number is free only when the way you count matches the way you store.
+        </p>
+
+        <div class="table-scroll">
+          <table class="riso-table">
+            <thead>
+              <tr>
+                <th>Storage</th>
+                <th>Base</th>
+                <th>Cost of one place</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-best">
+                <td>digits in memory</td>
+                <td><code>10</code></td>
+                <td>nothing</td>
+                <td class="note">it is just a position</td>
+              </tr>
+              <tr>
+                <td>packed binary word</td>
+                <td><code>2, 4, 8…</code></td>
+                <td>a few adds</td>
+                <td class="note">a doubling per bit</td>
+              </tr>
+              <tr class="row-worst">
+                <td>packed binary word</td>
+                <td><code>10</code></td>
+                <td>4 adds</td>
+                <td class="note">easy to overlook</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- CUTOUT #5: WASHI-TAPE PINNED INDEX CARD (C Snippet) -->
+        <div class="cutout-taped cutout-taped--blue">
+          <div class="code-bar">
+            <span>place_value_as_offset.c</span>
+            <button type="button" class="copy-btn" data-copy="code-shift">Copy</button>
+          </div>
+          <pre class="riso-code" id="code-shift"><code>/* j is where the multiplier digit sits, and also the place value */
+for (j = 0; j &lt; yn; j++) {
+    d = y[j];
+    if (d == 0) continue;
+    add_at(out, xn + yn, t[d], tn, j);
+}</code></pre>
+        </div>
+
+        <p>
+          In that loop, <code>j</code> <em>is</em> the multiplication by 10, 100, or 1000. On paper, long multiplication moves each row one column to the left. In decimal memory, moving left just means starting at a higher memory slot. The processor never runs a shift instruction.
+        </p>
+
+        <h3>Why we do not build a 10x row</h3>
+        <p>
+          The easiest way to make <code>10 × x</code> from our table is <code>t[5] + t[5]</code>. That takes one addition instead of four. Even so, our method never needs <code>t[10]</code>. Only the running total would ever need to grow by ten, and that total changes at every step. On binary storage, trying to scale the table this way averages <code>52.2</code> additions. That is worse than standard binary base 10 (<code>48.9</code>) and far behind base 4 (<code>42.5</code>).
+        </p>
+      </section>
+
+      <!-- ================================================================
+           SECTION 05: THE METHOD
+           ================================================================ -->
+      <section class="sec" id="algo">
+        <span class="sec-kicker">Section 05</span>
+        <h2>The method</h2>
+        <p>
+          We start with two lists of digits: <code>x</code> has <code>m</code> digits, and <code>y</code> has <code>n</code> digits. Both lists put the ones digit first. The final answer needs <code>m + n</code> slots.
+        </p>
+
+        <!-- CUTOUT #6: THREE UNIQUE HAND-SCISSORED IRREGULAR POLYGONS -->
+        <div class="steps-collage">
+          <div class="scissor-wrap">
+            <div class="cutout-scissor-a">
+              <span class="step-num-badge">STEP 01</span>
+              <h4>Start</h4>
+              <p>Copy <code>x</code> into <code>t[1]</code>, with one extra zero slot at the end so the larger multiples fit without overflow.</p>
+            </div>
+          </div>
+          <div class="scissor-wrap">
+            <div class="cutout-scissor-b">
+              <span class="step-num-badge">STEP 02</span>
+              <h4>Build</h4>
+              <p>For <code>k</code> from <code>2</code> to <code>9</code>, copy one earlier row into <code>t[k]</code> and add another into it, following Section 3.</p>
+            </div>
+          </div>
+          <div class="scissor-wrap">
+            <div class="cutout-scissor-c">
+              <span class="step-num-badge">STEP 03</span>
+              <h4>Total up</h4>
+              <p>For each digit position <code>j</code> in <code>y</code>, if that digit is not zero, add <code>t[digit]</code> into the answer starting at slot <code>j</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <p>
+          Both loops run a fixed number of times, so the program does not use recursion while running. Section 8 explains why.
+        </p>
+
+        <h3>Only building what we need</h3>
+        <p>
+          We do not need all eight multiples if <code>y</code> only uses a few digits. First, we mark every non-zero digit in <code>y</code>. Then we work backwards through <code>CHAIN</code> to mark the earlier rows they need. For <code>726 × 25</code>, the second number only uses <code>5</code> and <code>2</code>. Working backwards marks just rows <code>5</code>, <code>4</code>, and <code>2</code>. Building three rows instead of eight cuts the total work from <code>40</code> digit additions down to <code>20</code>.
+        </p>
+      </section>
+
+      <!-- ================================================================
+           SECTION 06: TRY IT (INTERACTIVE WIDGET)
+           ================================================================ -->
+      <section class="sec" id="demo">
+        <span class="sec-kicker">Section 06</span>
+        <h2>Try it</h2>
+        <p>
+          Type two numbers and press <strong>Step</strong>. The left panel builds the multiples one addition at a time. The right panel adds each piece into the running total at its slot. The counters below count every digit addition.
+        </p>
+
+        <!-- CUTOUT #7: LAYERED 3D STACKED COLLAGE -->
+        <div class="cutout-layered">
+          <div class="machine-surface" aria-label="Interactive decimal add-only multiplier">
+            <div class="machine-hd">
+              <div class="machine-title">
+                <span class="reg-mark reg-mark--invert" aria-hidden="true"><span></span></span>
+                <span>Decimal add-only multiplier</span>
+              </div>
+              <span class="phase-badge" id="phase" data-phase="idle">idle</span>
+            </div>
+
+            <div class="controls">
+              <div class="field">
+                <label for="inA">First number</label>
+                <input id="inA" type="text" inputmode="numeric" maxlength="9" value="726" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="inB">Second number</label>
+                <input id="inB" type="text" inputmode="numeric" maxlength="9" value="25" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="lazy">Multiples table</label>
+                <select id="lazy">
+                  <option value="1" selected>build only what is used</option>
+                  <option value="0">build all nine rows</option>
+                </select>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="riso-btn riso-btn--primary" id="bStep">Step</button>
+                <button type="button" class="riso-btn riso-btn--teal" id="bRun">Run all</button>
+                <button type="button" class="riso-btn" id="bReset">Reset</button>
+                <div class="preset-chips" aria-label="Example presets">
+                  <button type="button" class="preset-chip" data-a="726" data-b="25">726 × 25</button>
+                  <button type="button" class="preset-chip" data-a="1234" data-b="5678">1234 × 5678</button>
+                  <button type="button" class="preset-chip" data-a="10" data-b="999999999">10 × 999999999</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage">
+              <div class="chainpane">
+                <h3 class="pane-title">Multiples</h3>
+                <div id="demo-chain" class="chain-list"></div>
+              </div>
+              <div class="accpane">
+                <h3 class="pane-title">Running total</h3>
+                <div id="acc"></div>
+              </div>
+            </div>
+
+            <div class="meters">
+              <div class="meter">
+                <span class="meter-k">Digit additions</span>
+                <span class="meter-v hi" id="mAdds">0</span>
+              </div>
+              <div class="meter">
+                <span class="meter-k">Shift operations</span>
+                <span class="meter-v hi" id="mShift">0</span>
+              </div>
+              <div class="meter">
+                <span class="meter-k">Swapped, it would cost</span>
+                <span class="meter-v" id="mSwap">-</span>
+              </div>
+              <div class="meter">
+                <span class="meter-k">Repeated adding would cost</span>
+                <span class="meter-v lo" id="mNaive">-</span>
+              </div>
+              <div class="meter">
+                <span class="meter-k">Answer</span>
+                <span class="meter-v" id="mProd">-</span>
+              </div>
+            </div>
+
+            <div class="status-log" id="log" aria-live="polite">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="logText">Press Step to build the first table entry.</span>
+            </div>
+          </div>
+        </div>
+
+        <p>
+          Watch the <strong>Shift operations</strong> counter: it never leaves <code>0</code>. Try <code>1234 × 5678</code> or <code>10 × 999999999</code> and compare <strong>Digit additions</strong> against <strong>Swapped, it would cost</strong>.
+        </p>
+      </section>
+
+      <!-- ================================================================
+           SECTION 07: HOW MUCH IT COSTS
+           ================================================================ -->
+      <section class="sec" id="cost">
+        <span class="sec-kicker">Section 07</span>
+        <h2>How much it costs</h2>
+        <p>
+          Suppose the first number has <code>m</code> digits and the second has <code>n</code> digits. Let <code>z</code> be the count of non-zero digits in the second number. Here is the cost of each stage, counted in single-digit additions:
+        </p>
+
+        <!-- CUTOUT #8: BINDER-PUNCHED LEDGER SHEET -->
+        <div class="cutout-punched">
+          <div class="binder-holes" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="table-scroll table-scroll--flush-top">
+            <table class="riso-table">
+              <thead>
+                <tr>
+                  <th>Stage</th>
+                  <th>Cost</th>
+                  <th>Depends on</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Building all nine rows</td>
+                  <td><code>9(m+1)</code></td>
+                  <td>first number's length</td>
+                </tr>
+                <tr>
+                  <td>Building only what is used</td>
+                  <td>at most <code>9(m+1)</code></td>
+                  <td>which digits appear</td>
+                </tr>
+                <tr>
+                  <td>Adding up</td>
+                  <td><code>z(m+1)</code> plus carries</td>
+                  <td>both lengths</td>
+                </tr>
+                <tr class="row-best">
+                  <td>Moving places</td>
+                  <td><code>0</code></td>
+                  <td>nothing</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-scroll table-scroll--flush-bottom">
+            <table class="riso-table">
+              <thead>
+                <tr>
+                  <th>Sum</th>
+                  <th class="num">All rows</th>
+                  <th class="num">Only what is used</th>
+                  <th class="num">Plus better order</th>
+                  <th class="num">Repeated adding</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>726 × 25</code></td>
+                  <td class="num">40</td>
+                  <td class="num">20</td>
+                  <td class="num">20</td>
+                  <td class="num">75</td>
+                </tr>
+                <tr>
+                  <td><code>305 × 407</code></td>
+                  <td class="num">40</td>
+                  <td class="num">28</td>
+                  <td class="num">24</td>
+                  <td class="num">1 221</td>
+                </tr>
+                <tr>
+                  <td><code>99999 × 99999</code></td>
+                  <td class="num">78</td>
+                  <td class="num">54</td>
+                  <td class="num">54</td>
+                  <td class="num">499 995</td>
+                </tr>
+                <tr>
+                  <td><code>123456 × 987654</code></td>
+                  <td class="num">98</td>
+                  <td class="num">98</td>
+                  <td class="num">77</td>
+                  <td class="num">5 925 924</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>Which number goes where</h3>
+        <p>
+          In math, <code>a × b</code> gives the same answer as <code>b × a</code>. In our method, however, the order changes the cost. The first number sets how wide each table row is. The second number decides which rows we build and how many pieces we add up. We tested <code>117,117</code> pairs of numbers:
+        </p>
+
+        <div class="table-scroll">
+          <table class="riso-table">
+            <thead>
+              <tr>
+                <th>Measurement (117,117 pairs)</th>
+                <th class="num">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Swapping is cheaper</td>
+                <td class="num">43.9% of pairs</td>
+              </tr>
+              <tr>
+                <td>Average saving when it helps</td>
+                <td class="num">9.7 additions</td>
+              </tr>
+              <tr>
+                <td>Largest single saving</td>
+                <td class="num">45 additions, on <code>1010 × 1597</code></td>
+              </tr>
+              <tr class="row-best">
+                <td>Overall saving from always choosing</td>
+                <td class="num">12.3%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          A couple of examples make this clear. Multiplying <code>1234 × 5678</code> takes <code>55</code> additions, while <code>5678 × 1234</code> takes <code>35</code>. Multiplying <code>10 × 999999999</code> takes <code>39</code> additions, while <code>999999999 × 10</code> takes just <code>10</code>. A simple formula predicts which order is cheaper:
+        </p>
+
+        <div class="eqn-pill">
+          cost ≈ (rows needed + non-zero digits) × (length of first number + 1)
+        </div>
+
+        <p>
+          This formula picked the cheaper order on all <code>104,642</code> pairs where the two orders differed (<code>100%</code>). Both numbers in the formula are under 20, so even our add-only processor can check it with a tiny lookup table.
+        </p>
+
+        <!-- CUTOUT #9: FOLDED-CORNER / DOG-EARED NOTE CARD -->
+        <div class="cutout-dogear-wrap">
+          <div class="cutout-dogear">
+            <span class="callout-tag">Where swapping helps and where it does not</span>
+            <p>
+              With a 10×10 times table, swapping order lets you cut 100 entries down to 55. We do not have a times table to shrink. Instead, swapping helps at the top level. It lets us pick which number goes into the multiples table and which one drives the main loop.
+            </p>
+          </div>
+        </div>
+
+        <h3>When the table is not worth it</h3>
+        <p>
+          For numbers with fewer than three digits, building even a small table can cost too much. It is often cheaper to skip the table and just add the number directly.
+        </p>
+      </section>
+
+      <!-- ================================================================
+           SECTION 08: THE PROGRAM
+           ================================================================ -->
+      <section class="sec" id="code">
+        <span class="sec-kicker">Section 08</span>
+        <h2>The program</h2>
+
+        <!-- PENNANT-NOTCHED BLUE CALLOUT (distinct from Section 07 dog-ear) -->
+        <div class="cutout-pennant-wrap">
+          <div class="cutout-pennant">
+            <span class="callout-tag">Recursion is for planning, not for running</span>
+            <p>
+              Each multiple is built from smaller ones, which is a recursive idea. Once we know the right order, though, we can turn it into a flat list of at most eight additions. Running a simple loop avoids function-call overhead while doing the exact same math.
+            </p>
+          </div>
+        </div>
+
+        <!-- WASHI-TAPED CODE CARD 1 -->
+        <div class="cutout-taped">
+          <div class="code-bar">
+            <span>decmul.c: core add-only decimal multiplier</span>
+            <button type="button" class="copy-btn" data-copy="code-main">Copy</button>
+          </div>
+          <pre class="riso-code" id="code-main"><code>#include &lt;stdint.h&gt;
+#include &lt;string.h&gt;
+
+/* Add b[0..bn-1] into acc starting at digit offset `off`.
+   Carry uses BCD-style +6 adjustment: no subtraction, no division. */
+static void add_at(uint8_t *acc, int an, const uint8_t *b, int bn, int off) {
+    int i, carry = 0;
+    for (i = 0; i &lt; bn || carry; i++) {
+        int pos = off + i;
+        if (pos &gt;= an) break;
+        int s = acc[pos] + (i &lt; bn ? b[i] : 0) + carry;
+        if (s &gt;= 10) {
+            acc[pos] = (uint8_t)((s + 6) &amp; 0x0F);
+            carry = 1;
+        } else {
+            acc[pos] = (uint8_t)s;
+            carry = 0;
+        }
+    }
+}
+
+/* Shortest Brauer addition chain for multiples 2..9 */
+static const uint8_t CHAIN[10][2] = {
+    {0, 0}, {0, 0},
+    {1, 1}, /* 2 = 1 + 1 */
+    {1, 2}, /* 3 = 1 + 2 */
+    {2, 2}, /* 4 = 2 + 2 */
+    {1, 4}, /* 5 = 1 + 4 */
+    {3, 3}, /* 6 = 3 + 3 */
+    {1, 6}, /* 7 = 1 + 6 */
+    {4, 4}, /* 8 = 4 + 4 */
+    {3, 6}  /* 9 = 3 + 6 */
+};
+
+void dec_mul(const uint8_t *x, int xn, const uint8_t *y, int yn,
+             uint8_t *out, int lazy) {
+    uint8_t t[10][64];
+    uint8_t need[10] = {0};
+    int tn = xn + 1;
+    int i, j, k;
+
+    memset(out, 0, (size_t)(xn + yn));
+    memset(t, 0, sizeof(t));
+    memcpy(t[1], x, (size_t)xn);
+
+    if (lazy) {
+        for (j = 0; j &lt; yn; j++)
+            if (y[j]) need[y[j]] = 1;
+        for (k = 9; k &gt;= 2; k--) {
+            if (need[k]) {
+                need[CHAIN[k][0]] = 1;
+                need[CHAIN[k][1]] = 1;
+            }
+        }
+    } else {
+        for (k = 2; k &lt;= 9; k++) need[k] = 1;
+    }
+
+    for (k = 2; k &lt;= 9; k++) {
+        if (!need[k]) continue;
+        memcpy(t[k], t[CHAIN[k][0]], (size_t)tn);
+        add_at(t[k], tn, t[CHAIN[k][1]], tn, 0);
+    }
+
+    for (j = 0; j &lt; yn; j++) {
+        uint8_t d = y[j];
+        if (d == 0) continue;
+        add_at(out, xn + yn, t[d], tn, j);
+    }
+}</code></pre>
+        </div>
+
+        <!-- WASHI-TAPED CODE CARD 2 (Alt Tape) -->
+        <div class="cutout-taped cutout-taped--alt">
+          <div class="code-bar">
+            <span>order_cost.c: automatic cheaper order</span>
+            <button type="button" class="copy-btn" data-copy="code-order">Copy</button>
+          </div>
+          <pre class="riso-code" id="code-order"><code>static int order_cost(int xn, const uint8_t *y, int yn) {
+    uint8_t need[10] = {0};
+    int rows = 0, nz = 0, j, k;
+
+    for (j = 0; j &lt; yn; j++) {
+        if (y[j]) {
+            need[y[j]] = 1;
+            nz++;
+        }
+    }
+    for (k = 9; k &gt;= 2; k--) {
+        if (need[k]) {
+            rows++;
+            need[CHAIN[k][0]] = 1;
+            need[CHAIN[k][1]] = 1;
+        }
+    }
+    return (rows + nz) * (xn + 1);
+}
+
+void dec_mul_auto(const uint8_t *x, int xn, const uint8_t *y, int yn,
+                  uint8_t *out) {
+    if (order_cost(yn, x, xn) &lt; order_cost(xn, y, yn))
+        dec_mul(y, yn, x, xn, out, 1);
+    else
+        dec_mul(x, xn, y, yn, out, 1);
+}</code></pre>
+        </div>
+
+        <h3>Three notes on the code</h3>
+        <ul>
+          <li>The <code>register</code> keyword does nothing in modern C. What actually matters here is that the code uses no heap memory, no runtime recursion, and a small, fixed amount of stack space.</li>
+          <li>Rows <code>1, 2, 3, 4, 6</code> must stay in memory at the same time. That means five stored multiples plus the running total.</li>
+          <li>This code only handles positive whole numbers, because our processor cannot make negative numbers.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================
+           SECTION 09: RELATED WORK
+           ================================================================ -->
+      <section class="sec" id="lit">
+        <span class="sec-kicker">Section 09</span>
+        <h2>Related work</h2>
+
+        <!-- CUTOUT #10: DIE-CUT TABBED FILE FOLDER -->
+        <div class="cutout-folder">
+          <div class="folder-tab">DOSSIER 09 · PRIOR ART</div>
+          <div class="folder-body">
+            <div class="lit-item">
+              <h3>A. Decimal multiplier hardware</h3>
+              <p>
+                Erle and Schulte (2003) [1] and Vázquez, Antelo, and Montuschi (2007) [2] build decimal multiples ahead of time in hardware chips. In hardware, simple wiring makes <code>0, 1, 2, 4, 5×</code> almost free, while <code>3×</code> is harder. In our software model, every addition costs the same.
+              </p>
+            </div>
+            <div class="lit-item">
+              <h3>B. Addition chains</h3>
+              <p>
+                Brauer (1939) [3] and Knuth (<em>The Art of Computer Programming</em>, Vol. 2, §4.6.3 [4]) studied shortest addition chains for computing powers. If you swap powers for multiples, our table is a shortest Brauer chain for <code>{2..9}</code>.
+              </p>
+            </div>
+            <div class="lit-item">
+              <h3>C. Multiplying by fixed constants</h3>
+              <p>
+                Multiple constant multiplication (Voronenko and Püschel 2007 [5]) builds shared sets of multiples for signal filters. However, it assumes binary storage where shifts are free and subtraction is available.
+              </p>
+            </div>
+            <div class="lit-item">
+              <h3>D. Rewriting digits, and the improvement we have not made</h3>
+              <p>
+                Booth (1951) [6] rewrites digits using signed values from <code>−5</code> to <code>5</code>. This cuts the multiples table from nine additions down to four (a 55% drop). We cannot use it here because our processor has no subtraction.
+              </p>
+            </div>
+            <div class="lit-item">
+              <h3>E. Real decimal machines, past and present</h3>
+              <p>
+                The IBM 1620 (nicknamed "CADET", short for <em>Can't Add, Doesn't Even Try</em> [7]) did the exact opposite of our method. It had no adder at all and kept addition and multiplication tables in memory. Today, decimal math still lives on in IEEE 754-2008 standards and IBM POWER and mainframe chips [8].
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 10: WHAT IS NEW
+           ================================================================ -->
+      <section class="sec" id="assess">
+        <span class="sec-kicker">Section 10</span>
+        <h2>What is new</h2>
+        <p>Here is an honest look at each part.</p>
+
+        <!-- SCALLOPED-EDGE ARCHIVAL CLIPPING (distinct from Section 09 tabbed folder) -->
+        <div class="cutout-scalloped">
+          <div class="scalloped-hd">AUDIT 10 · NOVELTY LEDGER</div>
+          <div class="table-scroll table-scroll--flush">
+            <table class="riso-table">
+              <thead>
+                <tr>
+                  <th>Part</th>
+                  <th>Status</th>
+                  <th>Already known from</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Adding at an offset instead of shifting</td>
+                  <td>Standard</td>
+                  <td class="note">Long multiplication; every decimal multiplier</td>
+                </tr>
+                <tr>
+                  <td>A table of multiples of the whole number</td>
+                  <td>Standard</td>
+                  <td class="note">Erle and Schulte, 2003</td>
+                </tr>
+                <tr>
+                  <td>The nine-addition sequence</td>
+                  <td>Known object</td>
+                  <td class="note">Brauer chains; ours is the shortest possible</td>
+                </tr>
+                <tr class="row-best">
+                  <td>Building only the rows used</td>
+                  <td>Sensible, seldom written down</td>
+                  <td class="note">Implied by the constant-multiplication literature</td>
+                </tr>
+                <tr class="row-best">
+                  <td>Choosing which number goes where</td>
+                  <td>Worth 12.3%, rarely measured</td>
+                  <td class="note">Common practice in big-number libraries</td>
+                </tr>
+                <tr>
+                  <td>Showing decimal storage is required</td>
+                  <td>Supporting evidence</td>
+                  <td class="note">Implicit in decimal hardware papers</td>
+                </tr>
+                <tr>
+                  <td>Rewriting digits to shrink the table</td>
+                  <td>Not attempted here</td>
+                  <td class="note">Booth, 1951</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <p>
+          Everything here comes straight from the limits of our processor. Row 7 is a good example. We built the table by following easy doubling steps, and 7 is the only digit under 10 with no simple doubling path.
+        </p>
+
+        <h3>What we would do next</h3>
+        <ul>
+          <li>Measure the cost of negating a number, which could cut the multiples table from 9 additions down to 4.</li>
+          <li>Skip the table automatically when the second number is short.</li>
+          <li>Delay carrying digits until the end (the software version of carry-save addition in hardware).</li>
+          <li>Add support for negative numbers, or make it clear that the machine only handles positive whole numbers.</li>
+        </ul>
+      </section>
+
+      <!-- ================================================================
+           SECTION 11: CHECK IT YOURSELF
+           ================================================================ -->
+      <section class="sec" id="verify">
+        <span class="sec-kicker">Section 11</span>
+        <h2>Check it yourself</h2>
+
+        <!-- CUTOUT #11: DIE-CUT STICKER HALO -->
+        <div class="cutout-diecut">
+          <div class="dl-actions">
+            <a class="dl-btn" href="./verify.zip" download="verify.zip">
+              Download verify.zip · 8 KB
+            </a>
+            <code>unzip verify.zip &amp;&amp; cd verify &amp;&amp; make check</code>
+          </div>
+          <p class="diecut-note">
+            You only need a C compiler and Node.js. Every random test uses a fixed seed, so you will get the exact same numbers shown in this paper.
+          </p>
+        </div>
+
+        <div class="table-scroll">
+          <table class="riso-table">
+            <thead>
+              <tr>
+                <th>Claim</th>
+                <th>Where</th>
+                <th>Checked by</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>The method gives correct answers</td>
+                <td>Section 5</td>
+                <td class="note">both programs multiply every pair from <code>0×0</code> to <code>399×399</code></td>
+              </tr>
+              <tr>
+                <td>The table costs nine additions</td>
+                <td>Section 3</td>
+                <td class="note">the <code>CHAIN</code> table in <code>decmul.c</code></td>
+              </tr>
+              <tr>
+                <td>No shift ever happens</td>
+                <td>Section 4</td>
+                <td class="note">the <code>j</code> argument in <code>decmul.c</code></td>
+              </tr>
+              <tr>
+                <td><code>726 × 25</code> costs 20 additions</td>
+                <td>Section 7</td>
+                <td class="note"><code>./decmul</code>, first line of output</td>
+              </tr>
+              <tr>
+                <td>Base ten is worst on binary storage</td>
+                <td>Section 1</td>
+                <td class="note"><code>node radix.js</code></td>
+              </tr>
+              <tr>
+                <td>A ten times entry still loses</td>
+                <td>Section 4</td>
+                <td class="note"><code>node radix.js</code></td>
+              </tr>
+              <tr>
+                <td>Swapping helps 43.9% of the time</td>
+                <td>Section 7</td>
+                <td class="note"><code>node ordering.js</code></td>
+              </tr>
+              <tr>
+                <td>The predictor is never wrong</td>
+                <td>Section 7</td>
+                <td class="note"><code>node ordering.js</code>, 104,642 pairs</td>
+              </tr>
+              <tr>
+                <td>Choosing well saves 12.3%</td>
+                <td>Section 7</td>
+                <td class="note"><code>node ordering.js</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          The C program, the Node.js test scripts, and the interactive demo in Section 6 are three separate versions of the same method. All three match down to the exact digit addition.
+        </p>
+      </section>
+
+      <!-- ================================================================
+           SECTION 12: REFERENCES
+           ================================================================ -->
+      <section class="sec" id="refs">
+        <span class="sec-kicker">Section 12</span>
+        <h2>References</h2>
+
+        <!-- CUTOUT #12: NOTCHED FISHTAIL RIBBON BANNER -->
+        <div class="cutout-ribbon-wrap">
+          <div class="cutout-ribbon">Bibliography · 08 Sources</div>
+        </div>
+
+        <ol class="refs-list">
+          <li id="r-erle03">
+            <span>M. A. Erle and M. J. Schulte, "Decimal multiplication via carry-save addition," <em>Proc. IEEE International Conference on Application-Specific Systems, Architectures, and Processors (ASAP)</em>, 2003.</span>
+          </li>
+          <li id="r-vaz">
+            <span>Á. Vázquez, E. Antelo, and P. Montuschi, "A new family of high-performance parallel decimal multipliers," <em>Proc. 18th IEEE Symposium on Computer Arithmetic (ARITH)</em>, 2007.</span>
+          </li>
+          <li id="r-brauer">
+            <span>A. Brauer, "On addition chains," <em>Bulletin of the American Mathematical Society</em>, vol. 45, pp. 736-739, 1939.</span>
+          </li>
+          <li id="r-knuth">
+            <span>D. E. Knuth, <em>The Art of Computer Programming, Volume 2: Seminumerical Algorithms</em>, §4.6.3 ("Evaluation of Powers"), 3rd ed., Addison-Wesley, 1997.</span>
+          </li>
+          <li id="r-mcm">
+            <span>Y. Voronenko and M. Püschel, "Multiplierless multiple constant multiplication," <em>ACM Transactions on Algorithms</em>, vol. 3, no. 2, 2007.</span>
+          </li>
+          <li id="r-booth">
+            <span>A. D. Booth, "A signed binary multiplication technique," <em>Quarterly Journal of Mechanics and Applied Mathematics</em>, vol. 4, pp. 236-240, 1951.</span>
+          </li>
+          <li id="r-1620">
+            <span>IBM Corporation, <em>IBM 1620 Data Processing System Reference Manual</em>, 1959 (nicknamed "CADET" for its table-driven arithmetic).</span>
+          </li>
+          <li id="r-erle05">
+            <span>M. A. Erle, E. M. Schwarz, and M. J. Schulte, "Decimal multiplication with efficient partial product generation," <em>Proc. 17th IEEE Symposium on Computer Arithmetic (ARITH)</em>, 2005.</span>
+          </li>
+        </ol>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Print Colophon Footer -->
+  <footer class="colophon">
+    <div class="colophon-inner">
+      <span>Mind Map of Manish Majhi in Riso Print + Varied Paper Cutout Theme</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

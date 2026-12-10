@@ -1,0 +1,2189 @@
+/* ==========================================================================
+   RECURSION IN MULTIPLICATION — RISO PRINT + VARIED PAPER CUTOUT SYSTEM
+   First-principles Risograph spot-ink aesthetic with 12 distinct cutout crafts
+   ========================================================================== */
+
+:root {
+  /* Uncoated paper stocks */
+  --paper: #f4ede0;
+  --paper-light: #fbf7ee;
+  --paper-warm: #ebe1ce;
+  --paper-card: #f9f4e8;
+  --paper-tint-blue: #e7eef6;
+  --paper-tint-teal: #e1f0eb;
+  --paper-tint-yellow: #fbf0cd;
+  --paper-tint-pink: #f9e4ea;
+  --paper-tint-orange: #fbe7df;
+
+  /* Risograph soy-ink spot drums */
+  --ink-black: #1e1d1b;
+  --ink-muted: #58534a;
+  --ink-faint: #8a8376;
+  --riso-blue: #184e9e;
+  --riso-orange: #e84a27;
+  --riso-teal: #007a67;
+  --riso-yellow: #f2be32;
+  --riso-pink: #e5477b;
+
+  /* Overprint / Registration */
+  --reg-x: 2.5px;
+  --reg-y: 1.5px;
+  --shadow-paper: rgba(30, 29, 27, 0.16);
+  --shadow-ink: rgba(24, 78, 158, 0.13);
+
+  /* Typefaces */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-ui: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Measure */
+  --measure: 68ch;
+  --toc-w: 224px;
+}
+
+/* Optional enhanced misregistration mode (toggleable from masthead ink bar) */
+body.riso-shift {
+  --reg-x: 5px;
+  --reg-y: 3px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--paper);
+  color: var(--ink-black);
+  font-size: 16px;
+  scrollbar-color: var(--riso-blue) var(--paper-warm);
+  scrollbar-width: thin;
+}
+
+/* Custom Riso Print + Paper Cutout Scrollbars */
+::-webkit-scrollbar {
+  width: 13px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--paper-warm);
+  background-image: radial-gradient(rgba(24, 78, 158, 0.14) 1px, transparent 1px);
+  background-size: 6px 6px;
+  border-left: 1.5px solid rgba(30, 29, 27, 0.22);
+}
+
+::-webkit-scrollbar-track:horizontal {
+  border-left: none;
+  border-top: 1.5px solid rgba(30, 29, 27, 0.22);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--riso-blue);
+  border: 2.5px solid var(--paper-warm);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--riso-orange);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--riso-teal);
+}
+
+::-webkit-scrollbar-corner {
+  background-color: var(--paper-warm);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  line-height: 1.66;
+  color: var(--ink-black);
+  background-color: var(--paper);
+  /* Subtle Riso press cutting-mat grid + faint newsprint dot screen */
+  background-image:
+    radial-gradient(rgba(24, 78, 158, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(24, 78, 158, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 78, 158, 0.04) 1px, transparent 1px);
+  background-size: 18px 18px, 72px 72px, 72px 72px;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Global paper-fiber grain overlay (non-interactive) */
+.riso-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* Visually hidden SVG defs container */
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+a {
+  color: var(--riso-blue);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--riso-orange);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: rgba(24, 78, 158, 0.09);
+  color: var(--riso-blue);
+  padding: 0.1em 0.36em;
+  border-radius: 2px;
+}
+
+strong {
+  font-weight: 600;
+  color: var(--ink-black);
+}
+
+/* ==========================================================================
+   RISO REGISTRATION MARKS & HALFTONE UTILITIES
+   ========================================================================== */
+
+.halftone-blue {
+  background-image: radial-gradient(var(--riso-blue) 1.15px, transparent 1.15px);
+  background-size: 6px 6px;
+}
+
+.halftone-orange {
+  background-image: radial-gradient(var(--riso-orange) 1.2px, transparent 1.2px);
+  background-size: 7px 7px;
+}
+
+.halftone-teal {
+  background-image: radial-gradient(var(--riso-teal) 1.15px, transparent 1.15px);
+  background-size: 6px 6px;
+}
+
+.halftone-yellow {
+  background-image: radial-gradient(var(--riso-yellow) 1.35px, transparent 1.35px);
+  background-size: 7px 7px;
+}
+
+/* Press registration crosshair */
+.reg-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  position: relative;
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+.reg-mark::before,
+.reg-mark::after {
+  content: '';
+  position: absolute;
+  background: var(--ink-black);
+}
+
+.reg-mark::before {
+  width: 18px;
+  height: 1px;
+}
+
+.reg-mark::after {
+  width: 1px;
+  height: 18px;
+}
+
+.reg-mark span {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--ink-black);
+  border-radius: 50%;
+}
+
+/* ==========================================================================
+   TOP PRESS BAR (DRUM SWATCHES + REGISTRATION TOGGLE)
+   ========================================================================== */
+
+.press-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem clamp(1rem, 4vw, 2.75rem);
+  border-bottom: 1.5px dashed rgba(30, 29, 27, 0.22);
+  background: rgba(251, 247, 238, 0.72);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.press-bar-left,
+.press-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.drum-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+  mix-blend-mode: multiply;
+  border: 1px solid rgba(30, 29, 27, 0.25);
+}
+
+.swatch--blue { background: var(--riso-blue); }
+.swatch--orange { background: var(--riso-orange); }
+.swatch--teal { background: var(--riso-teal); }
+.swatch--yellow { background: var(--riso-yellow); }
+.swatch--pink { background: var(--riso-pink); }
+
+.reg-toggle {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  background: var(--paper-light);
+  color: var(--riso-blue);
+  border: 1.5px solid var(--riso-blue);
+  padding: 0.2rem 0.55rem;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  box-shadow: 2px 2px 0 var(--riso-orange);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.reg-toggle:hover {
+  background: var(--paper-tint-yellow);
+  transform: translate(-1px, -1px);
+}
+
+.reg-toggle[aria-pressed='true'] {
+  background: var(--riso-orange);
+  color: var(--paper-light);
+  border-color: var(--ink-black);
+  box-shadow: 2px 2px 0 var(--ink-black);
+}
+
+/* ==========================================================================
+   MASTHEAD (RISO PRINT COVER SHEET + DECKLED ABSTRACT + PERFORATED BYLINE)
+   ========================================================================== */
+
+.masthead {
+  position: relative;
+  padding: clamp(2.2rem, 5vw, 4rem) clamp(1rem, 4vw, 2.75rem) clamp(2rem, 4vw, 3.2rem);
+  border-bottom: 2px solid var(--ink-black);
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(242, 190, 50, 0.08) 0%, rgba(244, 237, 224, 0) 65%);
+}
+
+/* Decorative overprinted Riso geometric paper collage behind masthead right */
+.masthead-collage {
+  position: absolute;
+  top: 1.2rem;
+  right: clamp(1rem, 5vw, 4rem);
+  width: 280px;
+  height: 220px;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.masthead-collage svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.collage-overprint {
+  mix-blend-mode: multiply;
+}
+
+.masthead-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--riso-orange);
+  background: var(--paper-light);
+  padding: 0.25rem 0.7rem;
+  border: 1.5px solid var(--riso-orange);
+  transform: rotate(-0.7deg);
+  margin-bottom: 1.15rem;
+  box-shadow: 3px 3px 0 rgba(242, 190, 50, 0.65);
+}
+
+.masthead h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 6vw, 4.35rem);
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.75rem;
+  color: var(--riso-blue);
+  position: relative;
+  /* Signature Riso ink misregistration offset shadow */
+  text-shadow:
+    var(--reg-x) var(--reg-y) 0 rgba(232, 74, 39, 0.28),
+    calc(var(--reg-x) * -0.5) calc(var(--reg-y) * 1.4) 0 rgba(242, 190, 50, 0.42);
+}
+
+.masthead h1 em {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--riso-orange);
+  text-shadow:
+    var(--reg-x) var(--reg-y) 0 rgba(24, 78, 158, 0.24);
+}
+
+.standfirst {
+  font-family: var(--font-ui);
+  font-size: clamp(1.1rem, 2.1vw, 1.38rem);
+  font-weight: 500;
+  color: var(--ink-black);
+  max-width: 48ch;
+  margin: 0 0 2rem;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   PAPER CUTOUT TAXONOMY — 12 DISTINCT PHYSICAL CUTOUT STYLES
+   (Never repeating the same cutout style consecutively!)
+   ========================================================================== */
+
+/* --- 1. DECKLED / HAND-TORN PAPER EDGE (Abstract Sheet) --- */
+.cutout-drop-deckled {
+  filter: drop-shadow(4px 6px 0 rgba(24, 78, 158, 0.14)) drop-shadow(0 3px 8px rgba(30, 29, 27, 0.14));
+  margin-bottom: 1.8rem;
+}
+
+.cutout-deckled {
+  position: relative;
+  background: var(--paper-light);
+  padding: 2.1rem clamp(1.3rem, 3.2vw, 2.3rem) 2.2rem;
+  clip-path: polygon(
+    0% 1.6%, 4% 0.4%, 9% 1.9%, 15% 0.6%, 22% 1.8%, 29% 0.3%, 36% 1.5%,
+    44% 0.5%, 52% 1.7%, 60% 0.4%, 68% 1.9%, 75% 0.6%, 83% 1.6%, 91% 0.4%, 97% 1.7%, 100% 0.8%,
+    99.7% 20%, 100% 42%, 99.6% 68%, 100% 98.4%,
+    95% 99.6%, 89% 98.1%, 82% 99.5%, 74% 98.2%, 66% 99.7%, 58% 98.4%,
+    50% 99.5%, 41% 98.1%, 33% 99.6%, 25% 98.3%, 17% 99.5%, 9% 98.2%, 3% 99.4%, 0% 98.5%,
+    0.3% 74%, 0% 48%, 0.4% 22%
+  );
+  border-left: 5px solid var(--riso-teal);
+}
+
+.abstract-label {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--paper-light);
+  background: var(--riso-teal);
+  padding: 0.18rem 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.cutout-deckled p {
+  margin: 0 0 0.85rem;
+  max-width: 74ch;
+  font-size: 0.97rem;
+}
+
+.cutout-deckled p:last-child {
+  margin-bottom: 0;
+}
+
+/* --- 2. PERFORATED STAMP / TICKET STUB (Byline Strip & Equation Ticket) --- */
+.cutout-perforated-wrap {
+  filter: drop-shadow(3px 4px 0 rgba(232, 74, 39, 0.16)) drop-shadow(0 2px 5px rgba(30, 29, 27, 0.12));
+}
+
+.cutout-perforated {
+  position: relative;
+  background: var(--paper-tint-yellow);
+  padding: 1rem 1.8rem;
+  /* Semicircular stamp perforations along left & right edges */
+  -webkit-mask-image:
+    radial-gradient(circle at 0 12px, transparent 5.5px, #000 6px),
+    radial-gradient(circle at 100% 12px, transparent 5.5px, #000 6px);
+  -webkit-mask-size: 51% 24px;
+  -webkit-mask-position: left top, right top;
+  -webkit-mask-repeat: repeat-y;
+  mask-image:
+    radial-gradient(circle at 0 12px, transparent 5.5px, #000 6px),
+    radial-gradient(circle at 100% 12px, transparent 5.5px, #000 6px);
+  mask-size: 51% 24px;
+  mask-position: left top, right top;
+  mask-repeat: repeat-y;
+  border-top: 1.5px solid rgba(30, 29, 27, 0.25);
+  border-bottom: 1.5px solid rgba(30, 29, 27, 0.25);
+}
+
+.byline-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.byline-item {
+  border-right: 1px dashed rgba(30, 29, 27, 0.28);
+  padding-right: 0.85rem;
+}
+
+.byline-item:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+
+.byline-k {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.byline-v {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--riso-blue);
+  margin-top: 0.15rem;
+}
+
+/* --- 3. CRAFT-KNIFE CHAMFERED / ANGLED CUT (Section 01 Spec Sheet) --- */
+.cutout-drop-chamfer {
+  filter: drop-shadow(5px 6px 0 rgba(24, 78, 158, 0.2)) drop-shadow(0 2px 6px rgba(30, 29, 27, 0.12));
+  margin: 1.5rem 0 1.8rem;
+}
+
+.cutout-chamfer {
+  position: relative;
+  background: var(--paper-light);
+  padding: 1.5rem 1.75rem 1.65rem;
+  /* Crisp X-Acto 45-degree corner snips */
+  clip-path: polygon(
+    18px 0,
+    calc(100% - 18px) 0,
+    100% 18px,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    18px 100%,
+    0 calc(100% - 18px),
+    0 18px
+  );
+  border-top: 4px solid var(--riso-blue);
+}
+
+.cutout-chamfer::after {
+  content: 'SPEC // DEC-01';
+  position: absolute;
+  top: 0.65rem;
+  right: 1.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--riso-blue);
+  opacity: 0.65;
+}
+
+.spec-title {
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--riso-blue);
+  margin: 0 0 1rem;
+}
+
+.spec-dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 0.65rem 1rem;
+}
+
+.spec-dl dt {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--riso-orange);
+  padding-top: 0.1rem;
+}
+
+.spec-dl dd {
+  margin: 0;
+  font-size: 0.94rem;
+  border-bottom: 1px dotted rgba(30, 29, 27, 0.2);
+  padding-bottom: 0.55rem;
+}
+
+.spec-dl dd:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* --- 4. PINKING-SHEARS ZIG-ZAG CUT (Section 03 Addition Chain Card) --- */
+.cutout-pinking {
+  position: relative;
+  background: var(--paper-tint-teal);
+  padding: 1.75rem 1.65rem;
+  margin: 1.6rem 0 2rem;
+  box-shadow: 5px 6px 0 rgba(0, 122, 103, 0.18);
+  border-left: 2px solid rgba(0, 122, 103, 0.35);
+  border-right: 2px solid rgba(0, 122, 103, 0.35);
+}
+
+.cutout-pinking::before,
+.cutout-pinking::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  height: 11px;
+  background-size: 16px 11px;
+  background-repeat: repeat-x;
+}
+
+.cutout-pinking::before {
+  top: -11px;
+  background-image:
+    linear-gradient(135deg, transparent 50%, var(--paper-tint-teal) 50%),
+    linear-gradient(225deg, transparent 50%, var(--paper-tint-teal) 50%);
+}
+
+.cutout-pinking::after {
+  bottom: -11px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--paper-tint-teal) 50%),
+    linear-gradient(315deg, transparent 50%, var(--paper-tint-teal) 50%);
+}
+
+/* --- 5. WASHI-TAPE PINNED INDEX CARD (Section 04 & 08 Code Cards) --- */
+.cutout-taped {
+  position: relative;
+  background: var(--paper-light);
+  border: 1.5px solid rgba(30, 29, 27, 0.25);
+  padding: 1.35rem 1.4rem 1.25rem;
+  margin: 2rem 0;
+  box-shadow: 4px 5px 0 rgba(30, 29, 27, 0.12);
+  transform: rotate(-0.35deg);
+}
+
+.cutout-taped::before,
+.cutout-taped::after {
+  content: '';
+  position: absolute;
+  height: 22px;
+  width: 78px;
+  mix-blend-mode: multiply;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.cutout-taped::before {
+  top: -11px;
+  left: 22px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--riso-yellow),
+    var(--riso-yellow) 6px,
+    rgba(242, 190, 50, 0.55) 6px,
+    rgba(242, 190, 50, 0.55) 12px
+  );
+  transform: rotate(-7deg);
+}
+
+.cutout-taped::after {
+  bottom: -10px;
+  right: 26px;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--riso-pink),
+    var(--riso-pink) 5px,
+    rgba(229, 71, 123, 0.52) 5px,
+    rgba(229, 71, 123, 0.52) 10px
+  );
+  transform: rotate(-5deg);
+}
+
+.cutout-taped--alt {
+  transform: rotate(0.3deg);
+}
+
+.cutout-taped--alt::before {
+  left: 22px;
+  right: auto;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--riso-teal),
+    var(--riso-teal) 6px,
+    rgba(0, 122, 103, 0.52) 6px,
+    rgba(0, 122, 103, 0.52) 12px
+  );
+  transform: rotate(-6deg);
+}
+
+.cutout-taped--alt::after {
+  left: auto;
+  right: 26px;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--riso-orange),
+    var(--riso-orange) 5px,
+    rgba(232, 74, 39, 0.52) 5px,
+    rgba(232, 74, 39, 0.52) 10px
+  );
+  transform: rotate(-5deg);
+}
+
+.cutout-taped--blue::before {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--riso-blue),
+    var(--riso-blue) 6px,
+    rgba(24, 78, 158, 0.52) 6px,
+    rgba(24, 78, 158, 0.52) 12px
+  );
+}
+
+.cutout-taped--blue::after {
+  background: repeating-linear-gradient(
+    45deg,
+    #765ba7,
+    #765ba7 5px,
+    rgba(118, 91, 167, 0.52) 5px,
+    rgba(118, 91, 167, 0.52) 10px
+  );
+}
+
+/* --- 6. HAND-SCISSORED IRREGULAR POLYGONS (Section 05 Steps — 3 unique shapes) --- */
+.steps-collage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+  margin: 1.6rem 0 2rem;
+}
+
+.scissor-wrap {
+  filter: drop-shadow(3px 5px 0 rgba(30, 29, 27, 0.14));
+  display: flex;
+}
+
+.cutout-scissor-a,
+.cutout-scissor-b,
+.cutout-scissor-c {
+  padding: 1.25rem 1.2rem 1.35rem;
+  width: 100%;
+  position: relative;
+}
+
+.cutout-scissor-a {
+  background: var(--paper-tint-blue);
+  clip-path: polygon(1% 3%, 97% 0%, 100% 96%, 3% 100%);
+  transform: rotate(-0.9deg);
+}
+
+.cutout-scissor-b {
+  background: var(--paper-tint-yellow);
+  clip-path: polygon(0% 0%, 99% 2%, 97% 99%, 2% 96%);
+  transform: rotate(0.75deg);
+}
+
+.cutout-scissor-c {
+  background: var(--paper-tint-orange);
+  clip-path: polygon(2% 1%, 100% 3%, 98% 97%, 0% 100%);
+  transform: rotate(-0.55deg);
+}
+
+.step-num-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--paper-light);
+  background: var(--ink-black);
+  padding: 0.15rem 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.steps-collage h4 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  margin: 0 0 0.45rem;
+  color: var(--ink-black);
+}
+
+.steps-collage p {
+  font-size: 0.89rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* --- 7. LAYERED 3D STACKED COLLAGE (Section 06 Interactive Multiplier) --- */
+.cutout-layered {
+  position: relative;
+  margin: 2rem 0 2.4rem;
+  z-index: 1;
+}
+
+/* Back stacked sheet 1: Sunflower halftone tilted left */
+.cutout-layered::before {
+  content: '';
+  position: absolute;
+  inset: -6px -4px -8px -6px;
+  background-color: var(--paper-tint-yellow);
+  background-image: radial-gradient(rgba(242, 190, 50, 0.55) 1.4px, transparent 1.4px);
+  background-size: 8px 8px;
+  border: 1.5px solid rgba(30, 29, 27, 0.25);
+  transform: rotate(-1.15deg);
+  z-index: -2;
+  box-shadow: 4px 6px 0 rgba(30, 29, 27, 0.12);
+}
+
+/* Back stacked sheet 2: Riso teal slip tilted right */
+.cutout-layered::after {
+  content: '';
+  position: absolute;
+  inset: 4px -8px -6px 6px;
+  background-color: var(--paper-tint-teal);
+  border: 1.5px solid rgba(0, 122, 103, 0.45);
+  transform: rotate(0.85deg);
+  z-index: -1;
+}
+
+.machine-surface {
+  background: var(--paper-light);
+  border: 2px solid var(--ink-black);
+  box-shadow: 5px 6px 0 rgba(24, 78, 158, 0.22);
+  overflow: hidden;
+}
+
+/* --- 8. BINDER-PUNCHED LEDGER SHEET (Section 07 Cost Tables) --- */
+.cutout-punched {
+  position: relative;
+  background: var(--paper-light);
+  border: 1.5px solid rgba(30, 29, 27, 0.26);
+  padding: 1.4rem 1.5rem 1.4rem 3.35rem;
+  margin: 1.6rem 0 2rem;
+  box-shadow: 5px 6px 0 rgba(24, 78, 158, 0.13);
+}
+
+/* Red vertical ledger margin rule */
+.cutout-punched::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2.45rem;
+  width: 2px;
+  background: rgba(232, 74, 39, 0.42);
+}
+
+/* Punched binder holes along left edge */
+.binder-holes {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2.45rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  pointer-events: none;
+}
+
+.binder-holes span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid rgba(30, 29, 27, 0.28);
+  box-shadow: inset 1.5px 2px 3px rgba(30, 29, 27, 0.18);
+}
+
+/* --- 9. FOLDED-CORNER / DOG-EARED NOTE CARD (Callouts) --- */
+.cutout-dogear-wrap {
+  filter: drop-shadow(4px 5px 0 rgba(232, 74, 39, 0.16));
+  margin: 1.8rem 0;
+}
+
+.cutout-dogear {
+  position: relative;
+  background: var(--paper-tint-orange);
+  padding: 1.35rem 2.6rem 1.35rem 1.5rem;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 34px) 0,
+    100% 34px,
+    100% 100%,
+    0 100%
+  );
+  border-left: 4px solid var(--riso-orange);
+}
+
+.cutout-dogear::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(225deg, transparent 50%, #e7c2b3 50%);
+  box-shadow: -2px 2px 4px rgba(30, 29, 27, 0.16);
+}
+
+.cutout-dogear--blue {
+  background: var(--paper-tint-blue);
+  border-left-color: var(--riso-blue);
+}
+
+.cutout-dogear--blue::after {
+  background: linear-gradient(225deg, transparent 50%, #c1d4e8 50%);
+}
+
+.callout-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--riso-orange);
+  margin-bottom: 0.45rem;
+}
+
+.cutout-dogear--blue .callout-tag {
+  color: var(--riso-blue);
+}
+
+.cutout-dogear p {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+/* --- 10. DIE-CUT TABBED FILE FOLDER (Section 09 & Section 10) --- */
+.cutout-folder {
+  position: relative;
+  margin: 2.6rem 0 1.8rem;
+}
+
+.folder-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--paper-warm);
+  border: 1.5px solid var(--ink-black);
+  border-bottom: none;
+  padding: 0.35rem 1.15rem 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-black);
+  border-radius: 8px 14px 0 0;
+  position: relative;
+  top: 1.5px;
+  z-index: 2;
+}
+
+.folder-tab--pink {
+  background: var(--paper-tint-pink);
+  color: var(--riso-pink);
+}
+
+.folder-tab--teal {
+  background: var(--paper-tint-teal);
+  color: var(--riso-teal);
+}
+
+.folder-body {
+  background: var(--paper-light);
+  border: 1.5px solid var(--ink-black);
+  padding: 1.5rem 1.65rem;
+  box-shadow: 5px 6px 0 rgba(30, 29, 27, 0.13);
+  border-radius: 0 6px 6px 6px;
+}
+
+/* --- 10B. PENNANT-NOTCHED SLIT CARD (Section 08 Callout — distinct from Sec 07 dog-ear) --- */
+.cutout-pennant-wrap {
+  filter: drop-shadow(4px 5px 0 rgba(24, 78, 158, 0.18));
+  margin: 1.6rem 0 2rem;
+}
+
+.cutout-pennant {
+  position: relative;
+  background: var(--paper-tint-blue);
+  background-image: radial-gradient(rgba(24, 78, 158, 0.12) 1px, transparent 1px);
+  background-size: 9px 9px;
+  padding: 1.35rem 2.6rem 1.35rem 1.6rem;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - 22px) 50%,
+    100% 100%,
+    0 100%
+  );
+  border-left: 6px double var(--riso-blue);
+}
+
+.cutout-pennant .callout-tag {
+  color: var(--riso-blue);
+}
+
+.cutout-pennant p {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+/* --- 10C. SCALLOPED-EDGE ARCHIVAL CLIPPING (Section 10 — distinct from Sec 09 folder) --- */
+.cutout-scalloped {
+  position: relative;
+  background: var(--paper-tint-pink);
+  padding: 1.6rem 1.45rem;
+  margin: 1.6rem 0 2rem;
+  box-shadow: 5px 6px 0 rgba(229, 71, 123, 0.2);
+  border-left: 2px solid rgba(229, 71, 123, 0.45);
+  border-right: 2px solid rgba(229, 71, 123, 0.45);
+}
+
+.cutout-scalloped::before,
+.cutout-scalloped::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  height: 10px;
+  background-size: 20px 10px;
+  background-repeat: repeat-x;
+}
+
+.cutout-scalloped::before {
+  top: -10px;
+  background-image: radial-gradient(circle at 10px 10px, var(--paper-tint-pink) 9px, transparent 9.5px);
+}
+
+.cutout-scalloped::after {
+  bottom: -10px;
+  background-image: radial-gradient(circle at 10px 0, var(--paper-tint-pink) 9px, transparent 9.5px);
+}
+
+.scalloped-hd {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--riso-pink);
+  margin: 0 0 0.85rem;
+}
+
+/* --- 11. DIE-CUT STICKER HALO (Section 11 Verification Box & Badges) --- */
+.cutout-diecut {
+  position: relative;
+  background: var(--riso-blue);
+  color: var(--paper-light);
+  border: 5px solid var(--paper-light);
+  border-radius: 14px;
+  padding: 1.5rem 1.7rem;
+  margin: 1.5rem 0 2rem;
+  box-shadow:
+    0 0 0 1.5px rgba(30, 29, 27, 0.22),
+    6px 7px 0 rgba(232, 74, 39, 0.38);
+}
+
+.cutout-diecut a {
+  color: var(--riso-yellow);
+}
+
+.cutout-diecut code {
+  background: rgba(251, 247, 238, 0.16);
+  color: var(--riso-yellow);
+}
+
+/* --- 12. NOTCHED RIBBON BANNER (Section 12 References Header) --- */
+.cutout-ribbon-wrap {
+  filter: drop-shadow(3px 4px 0 rgba(30, 29, 27, 0.16));
+  margin: 1.5rem 0 1.4rem;
+}
+
+.cutout-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: var(--riso-orange);
+  color: var(--paper-light);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.5rem 2.1rem 0.5rem 1.2rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%);
+}
+
+/* ==========================================================================
+   MAIN TWO-COLUMN SHELL & STICKY TOC
+   ========================================================================== */
+
+.shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(2rem, 4vw, 3.2rem) clamp(1rem, 4vw, 2.5rem) 4rem;
+  display: grid;
+  grid-template-columns: var(--toc-w) minmax(0, 1fr);
+  gap: clamp(1.8rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.toc {
+  position: sticky;
+  top: 1.5rem;
+  background: var(--paper-light);
+  border: 1.5px solid var(--ink-black);
+  padding: 1.1rem 1rem 1.2rem;
+  box-shadow: 4px 5px 0 rgba(242, 190, 50, 0.55);
+}
+
+.toc-heading {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--riso-blue);
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1.5px dashed rgba(24, 78, 158, 0.3);
+}
+
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: toc-item;
+}
+
+.toc li {
+  counter-increment: toc-item;
+  margin: 0;
+}
+
+.toc a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.34rem 0.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.toc a::before {
+  content: counter(toc-item, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--riso-orange);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.toc a:hover {
+  color: var(--riso-blue);
+  background: rgba(24, 78, 158, 0.06);
+}
+
+.toc a.is-active {
+  color: var(--ink-black);
+  font-weight: 700;
+  background: var(--paper-tint-yellow);
+  border-left-color: var(--riso-orange);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 50%, 100% 100%, 0 100%);
+}
+
+/* ==========================================================================
+   ARTICLE SECTIONS & TYPOGRAPHY
+   ========================================================================== */
+
+main.paper {
+  min-width: 0;
+  max-width: var(--measure);
+}
+
+section.sec {
+  margin-bottom: clamp(3rem, 5vw, 4.4rem);
+  scroll-margin-top: 1.5rem;
+}
+
+.sec-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--riso-teal);
+  margin-bottom: 0.35rem;
+}
+
+.sec-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: var(--riso-orange);
+  transform: rotate(45deg);
+}
+
+section.sec h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--riso-blue);
+  margin: 0 0 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 2px solid rgba(30, 29, 27, 0.18);
+  text-shadow: var(--reg-x) var(--reg-y) 0 rgba(242, 190, 50, 0.45);
+}
+
+section.sec h3 {
+  font-family: var(--font-ui);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ink-black);
+  margin: 2rem 0 0.7rem;
+}
+
+section.sec p {
+  margin: 0 0 1rem;
+}
+
+section.sec ol,
+section.sec ul {
+  margin: 0 0 1.2rem;
+  padding-left: 1.4rem;
+}
+
+section.sec li {
+  margin-bottom: 0.55rem;
+}
+
+/* Equation cutout strip */
+.eqn-ticket {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 2.2vw, 1.28rem);
+  font-weight: 700;
+  color: var(--riso-blue);
+  letter-spacing: 0.02em;
+  padding: 1.15rem 1.8rem;
+}
+
+.eqn-ticket .op {
+  color: var(--riso-orange);
+}
+
+.eqn-ticket .place {
+  background: var(--riso-yellow);
+  color: var(--ink-black);
+  padding: 0.05rem 0.35rem;
+}
+
+/* Inline formula pill */
+.eqn-pill {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 600;
+  background: var(--paper-tint-yellow);
+  border: 1.5px solid var(--ink-black);
+  padding: 0.85rem 1.15rem;
+  margin: 1.2rem 0;
+  box-shadow: 4px 4px 0 rgba(24, 78, 158, 0.18);
+  color: var(--riso-blue);
+}
+
+/* ==========================================================================
+   TABLES (RISO LEDGER STYLING)
+   ========================================================================== */
+
+.table-scroll {
+  overflow-x: auto;
+  margin: 1.2rem 0 1.6rem;
+}
+
+table.riso-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+table.riso-table th {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: left;
+  color: var(--paper-light);
+  background: var(--riso-blue);
+  padding: 0.62rem 0.75rem;
+  border-bottom: 2px solid var(--ink-black);
+}
+
+table.riso-table td {
+  padding: 0.58rem 0.75rem;
+  border-bottom: 1px dashed rgba(30, 29, 27, 0.22);
+  vertical-align: top;
+}
+
+table.riso-table tbody tr:nth-child(even) {
+  background: rgba(24, 78, 158, 0.04);
+}
+
+table.riso-table td.num,
+table.riso-table th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+table.riso-table tr.row-best {
+  background: rgba(0, 122, 103, 0.11);
+  font-weight: 600;
+}
+
+table.riso-table tr.row-worst {
+  background: rgba(232, 74, 39, 0.11);
+}
+
+table.riso-table tr.row-worst td:first-child,
+table.riso-table tr.row-worst td.num {
+  color: var(--riso-orange);
+  font-weight: 700;
+}
+
+table.riso-table .note {
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+}
+
+/* ==========================================================================
+   SECTION 03 — ADDITION CHAIN VISUAL (BRAUER CHAIN IN PINKING CUTOUT)
+   ========================================================================== */
+
+.chain-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.chain-header h3 {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.96rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--riso-teal);
+}
+
+.chain-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  background: var(--riso-teal);
+  color: var(--paper-light);
+  padding: 0.18rem 0.55rem;
+}
+
+.chain-diagram {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.chain-node {
+  background: var(--paper-light);
+  border: 1.5px solid var(--riso-teal);
+  padding: 0.65rem 0.75rem;
+  box-shadow: 2px 3px 0 rgba(0, 122, 103, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.chain-node--tricky {
+  border-color: var(--riso-orange);
+  background: var(--paper-tint-orange);
+  box-shadow: 2px 3px 0 rgba(232, 74, 39, 0.22);
+}
+
+.chain-k {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--riso-blue);
+  line-height: 1.1;
+}
+
+.chain-node--tricky .chain-k {
+  color: var(--riso-orange);
+}
+
+.chain-eq {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-black);
+  font-weight: 600;
+}
+
+.chain-ex {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   SECTION 06 — INTERACTIVE DECIMAL ADD-ONLY MULTIPLIER
+   ========================================================================== */
+
+.machine-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.25rem;
+  background: var(--riso-blue);
+  color: var(--paper-light);
+  border-bottom: 2px solid var(--ink-black);
+}
+
+.machine-title {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 0.98rem;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.phase-badge {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.22rem 0.65rem;
+  background: var(--paper-light);
+  color: var(--ink-black);
+  border: 2px solid var(--paper-light);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 rgba(30, 29, 27, 0.35);
+}
+
+.phase-badge[data-phase='building'] {
+  background: var(--riso-yellow);
+  color: var(--ink-black);
+}
+
+.phase-badge[data-phase='accumulating'] {
+  background: var(--riso-orange);
+  color: var(--paper-light);
+}
+
+.phase-badge[data-phase='complete'] {
+  background: var(--riso-teal);
+  color: var(--paper-light);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 0.85fr 0.85fr 1.6fr;
+  gap: 0.85rem;
+  padding: 1.15rem 1.25rem;
+  background: var(--paper-card);
+  border-bottom: 1.5px dashed rgba(30, 29, 27, 0.25);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  height: 40px;
+  padding: 0 0.6rem;
+  background: var(--paper-light);
+  color: var(--ink-black);
+  border: 1.5px solid var(--ink-black);
+  border-radius: 2px;
+  outline: none;
+  width: 100%;
+}
+
+.field select {
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--riso-orange);
+  box-shadow: 2px 2px 0 var(--riso-yellow);
+}
+
+.btn-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  padding-top: 0.2rem;
+}
+
+.riso-btn {
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.5rem 1.1rem;
+  border: 1.5px solid var(--ink-black);
+  background: var(--paper-light);
+  color: var(--ink-black);
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--ink-black);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+}
+
+.riso-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink-black);
+}
+
+.riso-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink-black);
+}
+
+.riso-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.riso-btn--primary {
+  background: var(--riso-orange);
+  color: var(--paper-light);
+}
+
+.riso-btn--teal {
+  background: var(--riso-teal);
+  color: var(--paper-light);
+}
+
+.preset-chips {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.preset-chip {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  background: var(--paper-tint-yellow);
+  color: var(--ink-black);
+  border: 1px dashed rgba(30, 29, 27, 0.45);
+  padding: 0.26rem 0.55rem;
+  cursor: pointer;
+}
+
+.preset-chip:hover {
+  background: var(--riso-yellow);
+}
+
+/* Stage: 2 panes */
+.stage {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  border-bottom: 1.5px solid var(--ink-black);
+}
+
+.chainpane {
+  padding: 1rem 1.05rem;
+  border-right: 1.5px dashed rgba(30, 29, 27, 0.28);
+  background: rgba(231, 238, 246, 0.45);
+}
+
+.accpane {
+  padding: 1rem 1.2rem;
+  background: var(--paper-light);
+  overflow-x: auto;
+}
+
+.pane-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--riso-blue);
+  margin: 0 0 0.75rem;
+}
+
+/* Multiples rows */
+.chain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+}
+
+.chainrow {
+  display: grid;
+  grid-template-columns: 28px 46px 1fr;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  background: var(--paper-light);
+  border: 1px solid rgba(30, 29, 27, 0.18);
+  border-left: 4px solid transparent;
+  transition: background 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
+.chainrow.skip {
+  opacity: 0.32;
+  background: transparent;
+  border-style: dashed;
+}
+
+.chainrow.active {
+  background: var(--paper-tint-yellow);
+  border-color: var(--riso-orange);
+  border-left-color: var(--riso-orange);
+  transform: translateX(3px);
+  font-weight: 700;
+}
+
+.chainrow.done {
+  background: var(--paper-tint-teal);
+  border-left-color: var(--riso-teal);
+}
+
+.ck {
+  font-weight: 700;
+  color: var(--riso-blue);
+}
+
+.cr {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+
+.cv {
+  text-align: right;
+  font-weight: 600;
+  color: var(--ink-black);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Running total digit grid */
+.acc-empty {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  padding: 2.2rem 0.5rem;
+  text-align: center;
+  border: 1.5px dashed rgba(30, 29, 27, 0.18);
+}
+
+.acc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.acc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  animation: tileDrop 0.22s ease-out;
+}
+
+@keyframes tileDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) rotate(-0.8deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0);
+  }
+}
+
+.acc-lbl {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.acc-lbl strong {
+  color: var(--riso-orange);
+}
+
+.acc-cells {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.cell {
+  width: 26px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 2px;
+}
+
+.cell.blank {
+  background: rgba(30, 29, 27, 0.04);
+  border: 1px dashed rgba(30, 29, 27, 0.16);
+  color: transparent;
+}
+
+.cell.pp {
+  background: var(--paper-tint-teal);
+  color: var(--riso-teal);
+  border: 1.5px solid var(--riso-teal);
+  box-shadow: 1.5px 2px 0 rgba(0, 122, 103, 0.22);
+}
+
+.cell.sum {
+  background: var(--riso-blue);
+  color: var(--paper-light);
+  border: 1.5px solid var(--ink-black);
+  box-shadow: 1.5px 2px 0 rgba(232, 74, 39, 0.35);
+}
+
+.accrule {
+  height: 2px;
+  background: var(--ink-black);
+  margin: 0.25rem 0;
+}
+
+/* 5 Live Meters — varied miniature paper cutouts */
+.meters {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.65rem;
+  padding: 1rem 1.25rem;
+  background: var(--paper-warm);
+  border-bottom: 1.5px solid var(--ink-black);
+}
+
+.meter {
+  background: var(--paper-light);
+  padding: 0.6rem 0.7rem;
+  border: 1.5px solid rgba(30, 29, 27, 0.25);
+  box-shadow: 2px 3px 0 rgba(30, 29, 27, 0.12);
+}
+
+.meter:nth-child(1) {
+  border-top: 3px solid var(--riso-teal);
+  transform: rotate(-0.6deg);
+}
+
+.meter:nth-child(2) {
+  border-top: 3px solid var(--riso-blue);
+  transform: rotate(0.5deg);
+}
+
+.meter:nth-child(3) {
+  border-top: 3px solid var(--riso-yellow);
+  transform: rotate(-0.4deg);
+}
+
+.meter:nth-child(4) {
+  border-top: 3px solid var(--riso-orange);
+  transform: rotate(0.6deg);
+}
+
+.meter:nth-child(5) {
+  border-top: 3px solid var(--riso-pink);
+  transform: rotate(-0.3deg);
+}
+
+.meter-k {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.25;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  margin-bottom: 0.3rem;
+}
+
+.meter-v {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink-black);
+  word-break: break-all;
+}
+
+.meter-v.hi {
+  color: var(--riso-teal);
+}
+
+.meter-v.lo {
+  color: var(--riso-orange);
+}
+
+.status-log {
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  background: var(--paper-light);
+  color: var(--ink-black);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--riso-orange);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   CODE BLOCKS (INSIDE WASHI-TAPED CARDS)
+   ========================================================================== */
+
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed rgba(30, 29, 27, 0.25);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--riso-blue);
+  font-weight: 600;
+}
+
+.copy-btn {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  background: var(--paper-tint-yellow);
+  color: var(--ink-black);
+  border: 1px solid var(--ink-black);
+  padding: 0.18rem 0.55rem;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  background: var(--riso-yellow);
+}
+
+pre.riso-code {
+  position: relative;
+  margin: 0;
+  padding: 1.25rem 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  tab-size: 4;
+  font-variant-ligatures: none;
+  color: var(--ink-black);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(
+      to bottom,
+      var(--paper-light) 0%,
+      rgba(251, 247, 238, 0) 28px,
+      rgba(251, 247, 238, 0) calc(100% - 28px),
+      var(--paper-light) 100%
+    ),
+    linear-gradient(
+      to right,
+      rgba(24, 78, 158, 0.055) 0,
+      rgba(24, 78, 158, 0.055) 3rem,
+      transparent 3rem
+    );
+  background-attachment: local;
+  border: none;
+  scrollbar-color: var(--riso-blue) var(--paper-warm);
+  scrollbar-width: thin;
+}
+
+pre.riso-code code {
+  display: block;
+  min-width: max-content;
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+  counter-reset: code-line;
+}
+
+pre.riso-code .code-line {
+  display: block;
+  padding: 0 1.15rem 0 0;
+  counter-increment: code-line;
+  transition: background-color 0.12s ease;
+}
+
+pre.riso-code .code-line:nth-child(even) {
+  background-color: rgba(24, 78, 158, 0.025);
+}
+
+pre.riso-code .code-line:hover {
+  background-color: rgba(242, 190, 50, 0.2);
+}
+
+pre.riso-code .code-line::before {
+  content: counter(code-line);
+  display: inline-block;
+  width: 3rem;
+  padding-right: 0.75rem;
+  margin-right: 0.95rem;
+  text-align: right;
+  color: var(--ink-faint);
+  font-size: 0.74rem;
+  border-right: 1px dashed rgba(24, 78, 158, 0.25);
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color 0.12s ease;
+}
+
+pre.riso-code .code-line:hover::before {
+  color: var(--riso-orange);
+  font-weight: 600;
+}
+
+pre.riso-code ::selection {
+  background: rgba(242, 190, 50, 0.48);
+  color: var(--ink-black);
+}
+
+/* Riso spot-ink syntax tokens */
+pre.riso-code .tok-cm {
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
+pre.riso-code .tok-pp {
+  color: var(--riso-pink);
+  font-weight: 600;
+}
+
+pre.riso-code .tok-kw {
+  color: var(--riso-orange);
+  font-weight: 600;
+}
+
+pre.riso-code .tok-ty {
+  color: var(--riso-teal);
+  font-weight: 600;
+}
+
+pre.riso-code .tok-fn {
+  color: var(--riso-blue);
+  font-weight: 700;
+}
+
+pre.riso-code .tok-num {
+  color: var(--riso-blue);
+  font-weight: 600;
+}
+
+pre.riso-code .tok-op {
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   SECTION 09 RELATED WORK & SECTION 12 REFERENCES
+   ========================================================================== */
+
+.lit-item {
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px dashed rgba(30, 29, 27, 0.2);
+}
+
+.lit-item:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
+.lit-item h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  color: var(--riso-blue);
+}
+
+.dl-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 0.92rem;
+  background: var(--riso-yellow);
+  color: var(--ink-black) !important;
+  text-decoration: none;
+  padding: 0.55rem 1.15rem;
+  border: 2px solid var(--ink-black);
+  box-shadow: 3px 3px 0 var(--ink-black);
+}
+
+.dl-btn:hover {
+  background: var(--paper-light);
+  transform: translate(-1px, -1px);
+}
+
+.refs-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: ref-item;
+}
+
+.refs-list li {
+  counter-increment: ref-item;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 0.65rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px dotted rgba(30, 29, 27, 0.22);
+  font-size: 0.9rem;
+}
+
+.refs-list li::before {
+  content: '[' counter(ref-item, decimal-leading-zero) ']';
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--riso-orange);
+}
+
+.reg-mark--invert {
+  filter: invert(1);
+}
+
+.eqn-ticket-wrap {
+  margin: 1.5rem 0 1.7rem;
+}
+
+.table-scroll--flush {
+  margin: 0;
+}
+
+.table-scroll--flush-top {
+  margin-top: 0;
+}
+
+.table-scroll--flush-bottom {
+  margin-bottom: 0;
+}
+
+.diecut-note {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* ==========================================================================
+   FOOTER (PRINT COLOPHON)
+   ========================================================================== */
+
+footer.colophon {
+  border-top: 2px solid var(--ink-black);
+  background: var(--paper-warm);
+  padding: 1.6rem clamp(1rem, 4vw, 2.75rem);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.colophon-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+@media (max-width: 920px) {
+  .shell {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .toc {
+    position: static;
+  }
+
+  .toc ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.15rem 0.85rem;
+  }
+
+  .masthead-collage {
+    display: none;
+  }
+
+  .stage {
+    grid-template-columns: 1fr;
+  }
+
+  .chainpane {
+    border-right: none;
+    border-bottom: 1.5px dashed rgba(30, 29, 27, 0.28);
+  }
+
+  .meters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .meter:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 680px) {
+  .byline-grid,
+  .steps-collage,
+  .controls {
+    grid-template-columns: 1fr;
+  }
+
+  .byline-item {
+    border-right: none;
+    border-bottom: 1px dashed rgba(30, 29, 27, 0.25);
+    padding-right: 0;
+    padding-bottom: 0.65rem;
+  }
+
+  .byline-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .chain-diagram {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .spec-dl {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .toc ol {
+    grid-template-columns: 1fr;
+  }
+
+  .preset-chips {
+    margin-left: 0;
+  }
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}

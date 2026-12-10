@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Taboo</title>
+    <meta name="description" content="Two ways to find π: the area of a regular polygon inside a circle as its sides multiply, and random darts thrown at a square." />
+    <link rel="canonical" href="https://nishantmajhi.github.io/Taboo/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Manish Majhi" />
+    <meta property="og:url" content="https://nishantmajhi.github.io/Taboo/" />
+    <meta property="og:title" content="Pi Simulator" />
+    <meta property="og:description" content="Two ways to find π: the area of a regular polygon inside a circle as its sides multiply, and random darts thrown at a square." />
+    <meta property="og:image" content="https://nishantmajhi.github.io/assets/thumbs/taboo.png" />
+    <meta property="og:image:width" content="1358" />
+    <meta property="og:image:height" content="602" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Pi Simulator" />
+    <meta name="twitter:description" content="Two ways to find π: the area of a regular polygon inside a circle as its sides multiply, and random darts thrown at a square." />
+    <meta name="twitter:image" content="https://nishantmajhi.github.io/assets/thumbs/taboo.png" />
+    <link rel="icon" href="favicon.ico"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="sheet">
+      <div class="fold">
+        <!-- ══════════ MASTHEAD ══════════ -->
+        <header class="masthead">
+          <h1>Taboo</h1>
+          <nav class="view-switch" aria-label="Simulation method">
+            <button type="button" class="view-btn active" data-view="geo" aria-pressed="true">
+              I. Exhaustion
+            </button>
+            <button type="button" class="view-btn" data-view="mc" aria-pressed="false">
+              II. Chance
+            </button>
+          </nav>
+        </header>
+
+        <!-- ══════════ PRIMARY INTERACTIVE STAGE ══════════ -->
+        <section class="spread view-geo" id="spread" aria-label="Interactive simulations">
+          <!-- ── PLATE I: POLYGON EXHAUSTION ── -->
+          <article class="plate plate-geo" aria-labelledby="geo-heading">
+            <div class="plate-head">
+              <h2 id="geo-heading">Regular <em>n</em>-gon → Circle</h2>
+              <div class="plate-meta">Archimedes, c. 250 BCE<br />error ~ O(1/n²)</div>
+            </div>
+
+            <div class="readout-bar">
+              <div class="pi-readout" aria-live="polite">
+                <span class="pi-sym">A<sub>n</sub> ≈</span>
+                <span class="pi-digits" id="geo-pi">1.299038</span>
+              </div>
+              <div class="readout-stats">
+                <span><span class="lbl">shape</span><strong id="geo-shape">triangle</strong></span>
+                <span><span class="lbl">|Δπ|</span><strong id="geo-err">1.842555</strong></span>
+              </div>
+            </div>
+
+            <div class="figure-frame" id="geo-frame" title="Drag horizontally to change number of sides">
+              <canvas id="geo-canvas" role="img" aria-label="Regular polygon inscribed inside a unit circle"></canvas>
+              <div class="figure-corner tl" id="geo-corner-tl">n = 3 · θ = 120.0°</div>
+              <div class="figure-corner br" id="geo-corner-br">drag ↔ to scrub sides</div>
+            </div>
+
+            <div class="control-deck">
+              <div class="slider-row">
+                <label class="slider-label" for="geo-slider">Sides (n)</label>
+                <input
+                  type="range"
+                  id="geo-slider"
+                  min="0"
+                  max="1000"
+                  value="0"
+                  step="1"
+                  aria-label="Number of polygon sides"
+                />
+                <div class="stepper" role="group" aria-label="Step sides">
+                  <button type="button" class="step-btn" id="geo-dec" aria-label="Decrease sides">−</button>
+                  <span class="step-val" id="geo-n-val">3</span>
+                  <button type="button" class="step-btn" id="geo-inc" aria-label="Increase sides">+</button>
+                </div>
+              </div>
+
+              <div class="milestones" aria-label="Landmark polygons">
+                <span>jump:</span>
+                <button type="button" class="mile-btn active" data-n="3">3</button>
+                <button type="button" class="mile-btn" data-n="4">4</button>
+                <button type="button" class="mile-btn" data-n="6">6</button>
+                <button type="button" class="mile-btn" data-n="12">12</button>
+                <button type="button" class="mile-btn" data-n="24">24</button>
+                <button type="button" class="mile-btn" data-n="96" title="Archimedes' historical bound">96</button>
+                <button type="button" class="mile-btn" data-n="200">200</button>
+                <button type="button" class="mile-btn" data-n="1000">1000</button>
+              </div>
+
+              <div class="action-row">
+                <div class="btn-group">
+                  <button type="button" class="btn btn-geo" id="geo-play">Animate</button>
+                  <button type="button" class="btn" id="geo-reset">Reset</button>
+                </div>
+                <div class="toggles">
+                  <label class="check-label">
+                    <input type="checkbox" id="geo-wedges" checked />
+                    <span>Wedge geometry</span>
+                  </label>
+                  <label class="check-label">
+                    <input type="checkbox" id="geo-outer" />
+                    <span>Upper bound</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="plate-footnote" id="geo-footnote">
+              <span>Pyramid base → cone: <strong id="geo-ratio">41.35%</strong> of unit circle</span>
+              <span id="geo-bound-note">inscribed only</span>
+            </div>
+          </article>
+
+          <!-- ── PLATE II: MONTE CARLO CHANCE ── -->
+          <article class="plate plate-mc" aria-labelledby="mc-heading">
+            <div class="plate-head">
+              <h2 id="mc-heading">Unit Square → Dartboard</h2>
+              <div class="plate-meta">Ulam &amp; von Neumann, 1946<br />error ~ O(1/√N)</div>
+            </div>
+
+            <div class="readout-bar">
+              <div class="pi-readout" aria-live="polite">
+                <span class="pi-sym"><span class="hat-pi">π</span> ≈</span>
+                <span class="pi-digits" id="mc-pi"><span class="digit-miss">-</span></span>
+              </div>
+              <div class="readout-stats">
+                <span><span class="lbl">darts</span><strong id="mc-total">0</strong></span>
+                <span><span class="lbl">|Δπ|</span><strong id="mc-err">-</strong></span>
+              </div>
+            </div>
+
+            <div class="figure-frame" id="mc-frame" title="Hover to inspect x² + y² ≤ 1">
+              <canvas id="mc-canvas" role="img" aria-label="Random points scattered inside a 2 by 2 square with an inscribed unit circle"></canvas>
+              <div class="figure-corner tl" id="mc-corner-tl">0 inside · 0 total</div>
+              <div class="figure-corner br" id="mc-corner-br">x² + y² ≤ 1</div>
+            </div>
+
+            <div class="control-deck">
+              <div class="action-row action-row-flush">
+                <div class="btn-group">
+                  <button type="button" class="btn btn-mc" id="mc-play">Throw darts</button>
+                  <button type="button" class="btn btn-mono" id="mc-step1" title="Throw 1 dart">+1</button>
+                  <button type="button" class="btn btn-mono" id="mc-step100" title="Throw 100 darts">+100</button>
+                  <button type="button" class="btn" id="mc-reset">Reset</button>
+                </div>
+              </div>
+
+              <div class="rate-bar">
+                <span>darts / frame:</span>
+                <div class="rate-group" role="group" aria-label="Sampling speed">
+                  <button type="button" class="rate-btn" data-speed="15">15</button>
+                  <button type="button" class="rate-btn active" data-speed="150">150</button>
+                  <button type="button" class="rate-btn" data-speed="800">800</button>
+                  <button type="button" class="rate-btn" data-speed="4000">4,000</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="plate-footnote">
+              <span>Hit ratio: <strong id="mc-ratio">-</strong> (target π/4 = 0.7854)</span>
+              <span>Best: <strong id="mc-best">-</strong></span>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <main>
+        <!-- ══════════ PLATE III: SHARED CONVERGENCE & LEDGER ══════════ -->
+        <section class="section-rule" aria-labelledby="conv-heading">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">Plate III · Order vs. Chance on One Axis</div>
+              <h2 id="conv-heading">Rate of Convergence</h2>
+            </div>
+            <div class="chart-mode-switch" role="tablist" aria-label="Convergence plot mode">
+              <button type="button" class="mode-btn active" data-chart-mode="value" role="tab" aria-selected="true">
+                Estimate → π
+              </button>
+              <button type="button" class="mode-btn" data-chart-mode="error" role="tab" aria-selected="false">
+                Log Error |Δπ|
+              </button>
+            </div>
+          </div>
+
+          <div class="analysis-grid">
+            <div>
+              <div class="chart-stage">
+                <canvas
+                  id="conv-canvas"
+                  role="img"
+                  aria-label="Logarithmic comparison of polygon area convergence and Monte Carlo convergence to pi"
+                ></canvas>
+              </div>
+              <div class="chart-legend">
+                <span class="leg-item"><i class="leg-swatch geo"></i>Inscribed <em>n</em>-gon</span>
+                <span class="leg-item"><i class="leg-swatch mc"></i>Monte Carlo trace</span>
+                <span class="leg-item" id="leg-pi"><i class="leg-swatch pi"></i>Exact π</span>
+                <span class="leg-item" id="leg-extra"><i class="leg-swatch env"></i>±1σ envelope (1.64/√N)</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="ledger-head">
+                <div class="ledger-title">Landmark Polygons</div>
+                <span class="ledger-hint">click a row to inspect</span>
+              </div>
+              <div class="ledger-wrap">
+                <table class="ledger">
+                  <thead>
+                    <tr>
+                      <th>Polygon</th>
+                      <th>n</th>
+                      <th>Area (≈ π)</th>
+                      <th>|Δπ|</th>
+                    </tr>
+                  </thead>
+                  <tbody id="geo-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════ PLATE IV: MATHEMATICAL NOTES ══════════ -->
+        <section class="section-rule" aria-labelledby="notes-heading">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">Plate IV · First Principles</div>
+              <h2 id="notes-heading">Why the Two Curves Diverge</h2>
+            </div>
+          </div>
+
+          <div class="notes-grid">
+            <div class="note-col geo-note">
+              <h3>I. Exhaustion: From Pyramid to Cone</h3>
+              <p>
+                A pyramid standing on a regular <span class="math-var">n</span>-gon has volume
+                <span class="math-var">V</span> = <span class="frac"><span class="num">1</span><span class="den">3</span></span>
+                <span class="math-var">A<sub>n</sub> h</span>. As the number of sides grows without bound, the polygon
+                melts into a circle and the pyramid becomes a cone. Divide the unit-radius
+                <span class="math-var">n</span>-gon into <span class="math-var">n</span> congruent triangles from the
+                center, each with apex angle 2π/<span class="math-var">n</span>:
+              </p>
+              <div class="equation">
+                <span class="math-var">A<sub>n</sub></span> =
+                <span class="frac"><span class="num"><span class="math-var">n</span></span><span class="den">2</span></span>
+                sin<span class="eq-paren">(</span><span class="frac"><span class="num">2π</span><span class="den"><span class="math-var">n</span></span></span><span class="eq-paren">)</span>
+                &nbsp;&lt;&nbsp; π &nbsp;&lt;&nbsp;
+                <span class="math-var">n</span> tan<span class="eq-paren">(</span><span class="frac"><span class="num">π</span><span class="den"><span class="math-var">n</span></span></span><span class="eq-paren">)</span>
+              </div>
+              <p>
+                By the Taylor expansion sin(<span class="math-var">x</span>) ≈ <span class="math-var">x</span> −
+                <span class="math-var">x</span>³/6, the error shrinks as
+                2π³ / (3<span class="math-var">n</span>²). Doubling the sides cuts the error by a factor of four;
+                Archimedes' 96-gon already traps π within 0.0023.
+              </p>
+            </div>
+
+            <div class="note-col mc-note">
+              <h3>II. Chance: The Cost of Randomness</h3>
+              <p>
+                Inscribe a unit circle inside the square [−1, 1]². Its area is π while the square's area is 4, so a
+                uniformly random dart lands inside the circle with probability <span class="math-var">p</span> = π/4.
+                After <span class="math-var">N</span> independent throws with <span class="math-var">k</span> hits:
+              </p>
+              <div class="equation">
+                <span class="hat-pi math-var">π</span><sub><span class="math-var">N</span></sub> = 4 ·
+                <span class="frac"><span class="num"><span class="math-var">k</span></span><span class="den"><span class="math-var">N</span></span></span>
+                &nbsp;,&nbsp;&nbsp;
+                SE(<span class="hat-pi math-var">π</span><sub><span class="math-var">N</span></sub>) =
+                4 √(<span class="math-var">p</span>(1 − <span class="math-var">p</span>) / <span class="math-var">N</span>)
+                ≈ <span class="frac"><span class="num">1.642</span><span class="den">√<span class="math-var">N</span></span></span>
+              </div>
+              <p>
+                Because random fluctuations cancel only as 1/√<span class="math-var">N</span>, gaining a single extra
+                decimal place demands <strong>100×</strong> more darts. A 100-sided polygon is more accurate than
+                half a million random throws. Still, Monte Carlo requires no trigonometry at all and generalizes
+                effortlessly to high-dimensional spaces where geometry breaks down.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="colophon">Built for the curiosity of Manish Majhi</footer>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

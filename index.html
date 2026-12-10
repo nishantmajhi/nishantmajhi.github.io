@@ -1,0 +1,73 @@
+---
+layout: default
+title: "Manish Majhi"
+---
+<section class="stage" id="top">
+  <canvas id="sand" aria-hidden="true"></canvas>
+
+  <header class="sig">
+    <h1>Manish <em>Majhi</em></h1>
+    <p>Software engineer · Kathmandu</p>
+  </header>
+
+  <a class="resume" href="{{ '/Resume/Manish_Majhi-Resume.pdf' | relative_url }}" download>Résumé</a>
+
+  <a class="linkedin" href="https://www.linkedin.com/in/manishmajhi" target="_blank" rel="noopener noreferrer">linkedin.com/in/manishmajhi</a>
+
+  <button type="button" class="sweep" id="sweep">Sweep it away</button>
+</section>
+
+<main class="index" id="index">
+  <canvas class="trail" id="trail" aria-hidden="true"></canvas>
+
+  <h2>Works</h2>
+
+  <ol class="works" id="works">
+    {% for project in site.data.projects %}
+    <li>
+      <a class="work" href="{{ project.folder }}/">
+        <span class="plate">
+          <canvas aria-hidden="true"></canvas>
+          <img src="{{ '/assets/thumbs/' | append: project.thumb | relative_url }}" alt="" loading="lazy" />
+        </span>
+        <span class="cap"><i>{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</i><b>{{ project.title }}</b></span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+
+  <section class="repos" id="repos">
+    <div class="repos-head">
+      <div>
+        <h2>Repositories</h2>
+        <p class="tally"><b id="repo-count">−</b> in <b id="lang-count">−</b> stacks</p>
+      </div>
+
+      <label class="filter">
+        <span class="sr">Search repositories</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="M15.5 15.5 21 21" />
+        </svg>
+        <input id="repo-filter" type="search" placeholder="search" autocomplete="off" spellcheck="false" />
+      </label>
+    </div>
+
+    <nav id="repo-nav" aria-label="Repositories">
+      <div id="repo-list">
+        <div id="loading-msg">Loading GitHub repos…</div>
+      </div>
+    </nav>
+  </section>
+</main>
+
+<script>
+  const USERNAME = {{ site.github_username | jsonify }};
+  const HIDDEN_REPOS = new Set({{ site.hidden_repos | jsonify }});
+  const COMBINED_LABEL = {{ site.combined_label | jsonify }};
+  const COMBINE_THESE = new Set({{ site.combine_languages | jsonify }});
+  const LANGUAGE_LABEL = {{ site.language_labels | jsonify }};
+  const REPO_LANGUAGE_OVERRIDE = {{ site.repo_language_overrides | jsonify }};
+  const REPO_CATEGORY = {{ site.repo_categories | jsonify }};
+</script>
+<script src="{{ '/assets/js/repo-index.js' | relative_url }}"></script>

@@ -1,0 +1,189 @@
+/* The homepage. First a mandala of loose sand on a dark table, poured fresh
+   for each visit. One page down, the works as sand paintings along a trail
+   of spilled grains, then every repository set as verse.
+   The project sub-sites carry their own styles. */
+
+:root {
+  --ground: #0d0b0a;
+  --fg: #f3ead9;
+  --dim: rgba(243, 234, 217, 0.6);
+  --hair: rgba(243, 234, 217, 0.16);
+  --saffron: #f2a81d;
+  --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --pad: clamp(16px, 3.2vw, 44px);
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--fg);
+  font-family: var(--serif); font-size: 1.1rem; line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration: none; }
+h1, h2, h4, p, ol { margin: 0; padding: 0; font-weight: inherit; }
+ol { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 1px solid var(--saffron); outline-offset: 5px; }
+::selection { background: var(--saffron); color: var(--ground); }
+
+/* -- the first page: the mandala ------------------------------------------ */
+
+.stage {
+  position: relative; height: 100vh; height: 100svh; overflow: hidden;
+  background: radial-gradient(circle at 50% 52%, #241d18 0, #15110f 48%, var(--ground) 100%);
+}
+#sand { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+#sand.drag { cursor: grabbing; }
+
+.sig, .resume, .linkedin, .sweep { position: absolute; z-index: 2; animation: surface 2.4s 0.6s var(--ease) both; }
+@keyframes surface { from { opacity: 0; } }
+
+.sig { top: var(--pad); left: var(--pad); pointer-events: none; }
+.sig h1 { font-weight: 300; font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 0.95; letter-spacing: -0.01em; }
+.sig h1 em { font-style: italic; color: var(--saffron); }
+
+.sig p, .resume, .sweep {
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim);
+}
+.sig p { margin-top: 10px; }
+
+.resume { top: var(--pad); right: var(--pad); padding-top: 6px; }
+.sweep { right: var(--pad); bottom: var(--pad); }
+.linkedin { left: var(--pad); bottom: var(--pad); font-style: italic; font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1; color: var(--dim); }
+
+.resume, .sweep, .linkedin { transition: color 0.25s; }
+.resume:hover, .sweep:hover, .linkedin:hover { color: var(--fg); }
+.resume::after, .sweep::after, .linkedin::after {
+  content: ""; display: block; height: 1px; margin-top: 5px; background: currentColor;
+  transform: scaleX(0); transform-origin: left; transition: transform 0.4s var(--ease);
+}
+.resume:hover::after, .sweep:hover::after, .linkedin:hover::after { transform: scaleX(1); }
+
+/* -- one page down -------------------------------------------------------- */
+
+.index { position: relative; padding: 16vh var(--pad) 0; }
+.index h2 {
+  position: relative; text-align: center;
+  font-weight: 300; font-style: italic; font-size: clamp(3rem, 8vw, 7rem); line-height: 1; letter-spacing: -0.02em;
+}
+
+/* a thread of spilled sand that the works hang from */
+.trail { position: absolute; top: 0; left: 50%; width: 160px; margin-left: -80px; pointer-events: none; }
+
+/* The works: sand paintings, left and right of the thread. */
+.works {
+  position: relative; max-width: 1380px; margin: 9vh auto 0;
+  display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(90px, 13vw, 220px); row-gap: 7vh;
+  padding-bottom: 22vh;
+}
+.works li:nth-child(even) { position: relative; top: 19vh; }
+.work { display: block; }
+.plate { position: relative; display: block; aspect-ratio: 1358 / 602; }
+.plate canvas, .plate img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.plate img {
+  object-fit: cover; opacity: 0; border-radius: 3px;
+  transition: opacity 0.7s var(--ease);
+}
+.plate canvas { transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); }
+/* under the sand, the thing itself */
+.work:hover .plate img, .work:focus-visible .plate img { opacity: 1; }
+.work:hover .plate canvas, .work:focus-visible .plate canvas { opacity: 0; transform: scale(1.03); }
+html:not(.js) .plate img { opacity: 1; }
+
+.cap { display: flex; align-items: baseline; gap: 14px; margin-top: 16px; }
+.works li:nth-child(odd) .cap { flex-direction: row-reverse; text-align: right; }
+.cap i { font-style: normal; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.16em; color: var(--saffron); }
+.cap b { font-weight: 400; font-style: italic; font-size: clamp(1.4rem, 2.3vw, 2.1rem); line-height: 1.05; transition: color 0.3s; }
+.work:hover .cap b { color: var(--saffron); }
+
+/* The repositories, as a ledger: the stack in the margin, then one line for
+   each kind within it. Only three sizes of type: stack, kind, name. */
+.repos { position: relative; max-width: 1180px; margin: 0 auto; padding: 8vh 0 14vh; background: var(--ground); box-shadow: 0 0 60px 60px var(--ground); }
+.repos h2 { text-align: left; }
+.repos-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; margin-bottom: 44px; }
+.tally { margin-top: 16px; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.tally b { font-weight: 400; color: var(--fg); }
+
+.filter {
+  display: flex; align-items: center; gap: 10px; width: min(320px, 100%);
+  border-bottom: 1px solid var(--dim); color: var(--dim); transition: border-color 0.3s, color 0.3s;
+}
+.filter:focus-within { border-color: var(--saffron); color: var(--saffron); }
+.filter svg { flex: none; width: 1.05rem; height: 1.05rem; }
+.filter input {
+  width: 100%; padding: 8px 0; border: 0; outline: 0; background: none;
+  color: var(--fg); font: italic 1.35rem var(--serif);
+}
+.filter input::placeholder { color: var(--dim); }
+.filter input::-webkit-search-cancel-button { display: none; }
+
+#loading-msg { font: 0.78rem var(--mono); color: var(--dim) !important; }
+
+.lang-group {
+  display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 32px;
+  padding: 22px 0; border-top: 1px solid var(--hair);
+}
+.lang-group:last-of-type { border-bottom: 1px solid var(--hair); }
+.lang-group h4 {
+  grid-column: 1; grid-row: 1 / span 60; align-self: start;
+  font-style: italic; font-weight: 400; font-size: 1.7rem; line-height: 1.2; color: var(--saffron);
+}
+
+/* one line: the kind (if the stack has kinds), then its repositories */
+.kind { grid-column: 2; display: grid; grid-template-columns: 170px minmax(0, 1fr); column-gap: 20px; align-items: baseline; padding: 5px 0; }
+.kind.bare { grid-template-columns: minmax(0, 1fr); }
+.index-sub {
+  font-family: var(--mono); font-size: 0.74rem; font-weight: 500; line-height: 1.9rem;
+  letter-spacing: 0.12em; text-transform: uppercase; color: #6fc7c1;
+}
+.names { display: flex; flex-wrap: wrap; column-gap: 0; row-gap: 2px; }
+.index-row { display: inline-flex; align-items: baseline; max-width: 100%; }
+.index-row .idx, .index-row .ext { display: none; }
+.index-row a {
+  font-size: 1.3rem; line-height: 1.9rem; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+  transition: color 0.2s;
+}
+.index-row a:hover { color: var(--saffron); }
+/* a grain between one name and the next */
+.index-row::after { content: "·"; margin: 0 0.6em; color: var(--dim); }
+.index-row.last::after { content: none; }
+
+/* before the script has arranged it: still a readable list */
+.lang-group > .index-sub, .lang-group > .index-row { grid-column: 2; }
+
+/* -- small screens -------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .sig p { display: none; }
+  .trail { left: 22px; }
+  .index { padding-left: 54px; }
+  .index h2 { text-align: left; }
+  .works { grid-template-columns: 1fr; row-gap: 8vh; padding-bottom: 12vh; }
+  .works li:nth-child(even) { top: 0; }
+  .works li:nth-child(odd) .cap { flex-direction: row; text-align: left; }
+  .lang-group { grid-template-columns: minmax(0, 1fr); }
+  .lang-group h4 { grid-row: auto; margin-bottom: 8px; }
+  .kind, .lang-group > .index-sub, .lang-group > .index-row { grid-column: 1; }
+  .kind { grid-template-columns: minmax(0, 1fr); padding: 6px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}

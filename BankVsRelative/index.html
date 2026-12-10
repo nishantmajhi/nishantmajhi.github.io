@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bank vs. Relative</title>
+    <meta name="description" content="Pay a bank loan in full every month, or lend part of the payment to a relative at interest? Simulates both month by month and finds the break-even rate." />
+    <link rel="canonical" href="https://nishantmajhi.github.io/BankVsRelative/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Manish Majhi" />
+    <meta property="og:url" content="https://nishantmajhi.github.io/BankVsRelative/" />
+    <meta property="og:title" content="Bank vs. Relative" />
+    <meta property="og:description" content="Pay a bank loan in full every month, or lend part of the payment to a relative at interest? Simulates both month by month and finds the break-even rate." />
+    <meta property="og:image" content="https://nishantmajhi.github.io/assets/thumbs/bankvsrelative.png" />
+    <meta property="og:image:width" content="1358" />
+    <meta property="og:image:height" content="602" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Bank vs. Relative" />
+    <meta name="twitter:description" content="Pay a bank loan in full every month, or lend part of the payment to a relative at interest? Simulates both month by month and finds the break-even rate." />
+    <meta name="twitter:image" content="https://nishantmajhi.github.io/assets/thumbs/bankvsrelative.png" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏦</text></svg>"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="logo">🏦</div>
+      <div class="titles">
+        <div class="t1">Bank vs. Relative</div>
+        <div class="t2">Loan strategy simulator</div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="hero stagger s1">
+        <div class="eyebrow">Material 3 Expressive</div>
+        <h1>Should you lend to a relative, or just pay the bank?</h1>
+        <p>
+          You owe a bank that charges compound interest. You have a fixed
+          monthly amount to put toward it. One month, instead of paying the bank
+          in full, you lend part of that amount to a relative at simple interest
+          - and pay the bank less that month. When the relative repays
+          (principal + interest), that lump sum goes to the bank along with your
+          usual payment. Does this leave you with a smaller loan balance than if
+          you'd just paid the bank every month? Adjust the controls and find
+          out.
+        </p>
+      </div>
+
+      <div class="ledger">
+        <div class="panel stagger s2">
+          <div class="panel-section">
+            <h2><span class="dot"></span>The bank loan</h2>
+
+            <div class="field">
+              <label class="tf-label" for="principal"
+                >Loan principal (रु)</label
+              >
+              <div class="md-textfield">
+                <span class="tf-prefix">रु</span>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="principal"
+                  value="10,00,000"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label
+                >Bank annual rate, compound
+                <span class="val" id="v_rbank">9.0%</span></label
+              >
+              <input
+                type="range"
+                id="rbank"
+                min="1"
+                max="24"
+                step="0.1"
+                value="9"
+              />
+            </div>
+
+            <div class="field">
+              <label class="tf-label" for="monthly"
+                >Your monthly payment (रु)</label
+              >
+              <div class="md-textfield">
+                <span class="tf-prefix">रु</span>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="monthly"
+                  value="50,000"
+                />
+              </div>
+            </div>
+            <div class="note">
+              Interest compounds monthly on the reducing balance. Each payment
+              first covers interest; the rest reduces principal.
+            </div>
+          </div>
+
+          <div class="panel-section relative">
+            <h2><span class="dot"></span>The relative</h2>
+
+            <div class="field dial-field">
+              <label
+                class="tf-label"
+                style="align-self: flex-start; width: 100%"
+                >Months relative holds it</label
+              >
+              <div class="dial" id="nmonthsDial">
+                <svg viewBox="0 0 180 180">
+                  <path class="dial-track" id="dialTrack"></path>
+                  <g id="dialTicks"></g>
+                  <path class="dial-progress" id="dialProgress"></path>
+                  <circle
+                    class="dial-knob"
+                    id="dialKnob"
+                    r="9"
+                    cx="90"
+                    cy="26"
+                  ></circle>
+                </svg>
+                <div class="dial-center">
+                  <div class="dial-value" id="dialValue">6</div>
+                  <div class="dial-unit">months</div>
+                </div>
+              </div>
+              <input
+                type="range"
+                id="nmonths"
+                min="1"
+                max="36"
+                step="1"
+                value="6"
+                style="display: none"
+              />
+            </div>
+
+            <div class="field">
+              <label
+                >Relative's annual rate, simple
+                <span class="val" id="v_rrel">36.0%</span></label
+              >
+              <input
+                type="range"
+                id="rrel"
+                min="1"
+                max="80"
+                step="0.5"
+                value="36"
+              />
+            </div>
+            <div class="switch-row">
+              <button
+                type="button"
+                class="m3-switch"
+                id="linkToggle"
+                role="switch"
+                aria-checked="true"
+              >
+                <span class="m3-switch-track"
+                  ><span class="m3-switch-thumb"></span
+                ></span>
+              </button>
+              <span class="switch-label">Auto-link to 4× bank rate</span>
+            </div>
+
+            <div class="field">
+              <label class="tf-label" for="lent"
+                >Amount lent to relative (रु)</label
+              >
+              <div class="md-textfield accent-secondary">
+                <span class="tf-prefix">रु</span>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  id="lent"
+                  value="25,000"
+                />
+              </div>
+            </div>
+            <div class="chip-row" id="lentChips">
+              <button type="button" class="chip" data-frac="0.25">25%</button>
+              <button type="button" class="chip" data-frac="0.5">50%</button>
+              <button type="button" class="chip" data-frac="0.75">75%</button>
+              <button type="button" class="chip" data-frac="1">Max</button>
+            </div>
+            <div class="note">
+              Lent in month 1, in place of (part of) that month's bank payment.
+              Chips set it as a fraction of your monthly payment.
+            </div>
+
+            <div class="btn-stack">
+              <button class="md-btn outlined" id="resetBtn">
+                Reset to defaults
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="main">
+          <div class="verdict stagger s3" id="verdict">
+            <div class="headline">
+              <span class="icon-badge">⚖️</span> Verdict, at the month the
+              relative repays
+            </div>
+            <div class="big" id="verdictBig">-</div>
+            <p id="verdictText">-</p>
+          </div>
+
+          <div class="stats stagger s3">
+            <div class="stat">
+              <div class="lbl">Balance - pay bank only</div>
+              <div class="num" id="statA">-</div>
+              <div class="sub">Scenario A, at month N</div>
+            </div>
+            <div class="stat">
+              <div class="lbl">Balance - lend, then repay</div>
+              <div class="num" id="statB">-</div>
+              <div class="sub">Scenario B, at month N</div>
+            </div>
+            <div class="stat">
+              <div class="lbl">Difference</div>
+              <div class="num" id="statDiff">-</div>
+              <div class="sub" id="statDiffSub">B minus A</div>
+            </div>
+          </div>
+
+          <div class="card stagger s4">
+            <h3>Outstanding principal over time</h3>
+            <div class="legend">
+              <span
+                ><i class="swatch" style="background: var(--md-secondary)"></i>
+                Scenario A - pay bank only</span
+              >
+              <span
+                ><i class="swatch" style="background: var(--md-tertiary)"></i>
+                Scenario B - lend to relative</span
+              >
+            </div>
+            <svg
+              class="chart"
+              id="chart"
+              viewBox="0 0 1000 380"
+              preserveAspectRatio="none"
+            ></svg>
+          </div>
+
+          <div class="card stagger s5">
+            <h3>Month-by-month ledger</h3>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>A: payment</th>
+                    <th>A: balance</th>
+                    <th>B: payment</th>
+                    <th>B: balance</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <details class="assumptions stagger s5" open>
+            <summary>Assumptions this simulator makes</summary>
+            <ul>
+              <li>
+                Bank interest compounds monthly: monthly rate = annual rate ÷
+                12, charged on the balance before that month's payment.
+              </li>
+              <li>
+                In Scenario A, the full monthly amount is paid to the bank every
+                month, starting month 1.
+              </li>
+              <li>
+                In Scenario B, month 1's bank payment is reduced by the amount
+                lent. Months 2 through N−1 are paid in full as usual. In month
+                N, the relative repays principal + simple interest, and that
+                full sum is added to the normal monthly payment and sent to the
+                bank.
+              </li>
+              <li>
+                Relative's interest is simple interest on the lent amount,
+                accrued for the full N months: interest = lent × annual rate ×
+                (N ÷ 12).
+              </li>
+              <li>
+                If a monthly payment is less than that month's interest charge,
+                the unpaid interest is added to the balance - this is shown
+                rather than hidden.
+              </li>
+              <li>
+                The comparison point is month N, when the relative's repayment
+                lands.
+              </li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <button class="fab" id="solveBtn">
+      <span class="fab-icon">✦</span
+      ><span class="fab-text">Find break-even rate</span>
+    </button>
+
+    <script src="model.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

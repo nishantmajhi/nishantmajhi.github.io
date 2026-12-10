@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.png" type="image/png" sizes="256x256" />
+    <link rel="apple-touch-icon" href="favicon.png" />
+    <title>TrigEqK</title>
+    <meta name="description" content="Checks whether a trigonometric equation is an identity by working out both sides at the standard angles and at as many random ones." />
+    <link rel="canonical" href="https://nishantmajhi.github.io/TrigEqK/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Manish Majhi" />
+    <meta property="og:url" content="https://nishantmajhi.github.io/TrigEqK/" />
+    <meta property="og:title" content="Trigonometric Equation Validator" />
+    <meta property="og:description" content="Checks whether a trigonometric equation is an identity by working out both sides at the standard angles and at as many random ones." />
+    <meta property="og:image" content="https://nishantmajhi.github.io/assets/thumbs/trigeqk.png" />
+    <meta property="og:image:width" content="1358" />
+    <meta property="og:image:height" content="602" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Trigonometric Equation Validator" />
+    <meta name="twitter:description" content="Checks whether a trigonometric equation is an identity by working out both sides at the standard angles and at as many random ones." />
+    <meta name="twitter:image" content="https://nishantmajhi.github.io/assets/thumbs/trigeqk.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bangers&family=Dela+Gothic+One&family=Comic+Neue:wght@400;700&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="trig.js"></script>
+  </head>
+  <body>
+    <div class="page">
+      <!-- ── PANEL 1 · Title splash ─────────────────────────────── -->
+      <header class="panel panel-title">
+        <div class="focus-lines" aria-hidden="true"></div>
+        <span class="chapter" aria-hidden="true">第1話</span>
+        <div class="title-block">
+          <p class="title-kicker" aria-hidden="true">三角方程式チェック</p>
+          <h1>
+            <span class="t-line">Trigonometric</span>
+            <span class="t-line t-big">Equation Check!</span>
+          </h1>
+        </div>
+        <span class="sfx sfx-title" aria-hidden="true">ゴゴゴ</span>
+      </header>
+
+      <main>
+        <!-- ── PANEL 2 · Input ──────────────────────────────────── -->
+        <section class="panel panel-input input-section">
+          <div class="tone tone-light" aria-hidden="true"></div>
+
+          <label for="equation" class="input-label bubble">
+            Enter an equation!
+          </label>
+
+          <div class="input-row">
+            <input
+              type="text"
+              placeholder="e.g. sin(x)^2 + cos(x)^2 = 1"
+              aria-label="Trigonometric equation"
+              id="equation"
+              autocomplete="off"
+              spellcheck="false"
+              autofocus
+            />
+            <button type="button" id="check-btn" aria-label="Check equation">
+              <span class="burst" aria-hidden="true"></span>
+              <span class="btn-text">Check!</span>
+            </button>
+          </div>
+
+          <p class="hint caption">
+            Use <code>x</code> as the angle variable. Supported:
+            <code>sin</code>, <code>cos</code>, <code>tan</code>,
+            <code>sec</code>, <code>csc</code>, <code>cot</code>, operators
+            <code>+ - * / ^ ( )</code>, and textbook forms like
+            <code>sin^2(x)</code>, <code>sin²x</code>, <code>2sin x</code>.
+          </p>
+        </section>
+
+        <div
+          aria-live="polite"
+          aria-atomic="true"
+          id="live-announce"
+          class="sr-only"
+        ></div>
+
+        <!-- ── PANEL 3 · Results ────────────────────────────────── -->
+        <section class="results-section" id="results" hidden>
+          <div class="panel summary-banner" id="summary-banner">
+            <div class="focus-lines" aria-hidden="true"></div>
+            <span class="summary-icon stamp" id="summary-icon"></span>
+            <p class="summary-bubble"><span id="summary-text"></span></p>
+            <span class="sfx sfx-result" id="summary-sfx" aria-hidden="true"></span>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button
+              role="tab"
+              class="tab active"
+              id="tab-standard"
+              aria-controls="panel-standard"
+              aria-selected="true"
+            >
+              Standard angles
+              <span class="tab-badge" id="badge-standard"></span>
+            </button>
+            <button
+              role="tab"
+              class="tab"
+              id="tab-random"
+              aria-controls="panel-random"
+              aria-selected="false"
+            >
+              Random angles
+              <span class="tab-badge" id="badge-random"></span>
+            </button>
+          </div>
+
+          <div
+            role="tabpanel"
+            id="panel-standard"
+            class="panel panel-table"
+            aria-labelledby="tab-standard"
+          >
+            <table id="standard" aria-label="Standard angles test results">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Angle</th>
+                  <th>LHS</th>
+                  <th>RHS</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div
+            role="tabpanel"
+            id="panel-random"
+            class="panel panel-table"
+            aria-labelledby="tab-random"
+            hidden
+          >
+            <table id="random" aria-label="Random angles test results">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Angle</th>
+                  <th>LHS</th>
+                  <th>RHS</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ── PANEL 3 (alt) · Empty state ──────────────────────── -->
+        <section class="panel empty-state" id="empty-state">
+          <div class="tone tone-dots" aria-hidden="true"></div>
+          <span class="sfx sfx-silence" aria-hidden="true">シーン…</span>
+          <svg
+            class="empty-icon"
+            viewBox="0 0 240 80"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <line x1="0" y1="40" x2="240" y2="40" class="axis" />
+            <path
+              class="wave"
+              d="M0 40 C 20 0, 40 0, 60 40 S 100 80, 120 40 S 160 0, 180 40 S 220 80, 240 40"
+            />
+          </svg>
+          <div class="thought">
+            <p class="empty-title">No equation checked yet…</p>
+            <p class="empty-desc">
+              Type a trigonometric equation above and press
+              <strong>Check</strong> to verify it across angles.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="panel panel-footer" id="footer-note">
+        <p>
+          Tests run against 17 standard angles (0°–360°) and 17 random angles.
+        </p>
+        <span class="tsuzuku" aria-hidden="true">つづく</span>
+      </footer>
+    </div>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>

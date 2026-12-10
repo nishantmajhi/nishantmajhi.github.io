@@ -1,0 +1,128 @@
+title: "Manish Majhi"
+description: "Manish Majhi, software engineer in Kathmandu. A sand mandala that is made once for each visitor, and everything he has built."
+url: "https://nishantmajhi.github.io"
+github_username: nishantmajhi
+
+# Repos to leave out of the Index section: this site, other meta repos, and
+# the private ones the archive files under Personal/. Display only: the GitHub
+# API still returns any of them that are public, to anyone who asks.
+hidden_repos:
+  - Blog
+  - Album
+  - Projects
+  - The-Majhi-Family
+  - nishantmajhi.github.io
+  - Home
+  - consultancy
+  - FraGenesis
+
+# How the Index labels each repository's language: these four share one
+# heading, the rest are renamed below, and a repo can be given its own.
+combined_label: "JavaScript / HTML / CSS"
+combine_languages:
+  - JavaScript
+  - TypeScript
+  - HTML
+  - CSS
+
+language_labels:
+  Python: "Python"
+  Java: "Java"
+  C#: "C# [.NET]"
+  PHP: "PHP"
+  C++: "C++"
+  C: "C"
+  Shell: "Shell"
+  AutoHotkey: "AutoHotKey"
+
+repo_language_overrides:
+  ADBS: "Browser Extension"
+
+# The Index groups repositories the way the projects are filed on disk
+# (E:\Backups\code): the first folder is the heading, any deeper folders a
+# sub-heading under it. A repo missing from this list falls back to its
+# GitHub language, labelled as below.
+repo_categories:
+  dwaarpaal: "Android/Java"
+  wa-notify-filter: "Android/Kotlin"
+  sayar: "Android/React Native"
+  HorizontalScroll: "AutoHotKey"
+  VM-Command-Stepper: "AutoHotKey"
+  ADBS: "Browser Extensions"
+  JAPE: "Browser Extensions"
+  PDF-Comments: "Browser Extensions"
+  PDF-Page-Capture: "Browser Extensions"
+  PrivatePages: "Browser Extensions"
+  stealthwriter-sessions: "Browser Extensions"
+  clipboard_history: "C"
+  7Seg: "C/GTK"
+  gtree: "C"
+  Intelligent-CopyPaste: "C"
+  LexiGone: "C"
+  Live-Server: "C"
+  mountain_cipher: "C"
+  QuickPush: "C"
+  UnlimitedTetris: "C++/OpenGL"
+  vCard: "C++/Qt"
+  mini-file-explorer: "C++/wxWidgets"
+  site-isolator: "Electron"
+  FRAS-Algorithm: "FRAS"
+  fras-weight-trainer: "FRAS"
+  cscli: "Haskell"
+  library_system: "JavaFX"
+  wordgit: "Microsoft Word Extensions"
+  budget_tracker: "Python"
+  LANDesk: "Python"
+  ReportCard: "QBASIC"
+  QIC: "Quadratic Parser"
+  QIC---Frontend: "Quadratic Parser"
+  genctx: "Rust"
+  Lipi: "Swing"
+  3D-Periodic-Table: "Tauri"
+  replace-em-en-dash: "VS Code Extensions"
+  smart-commit: "VS Code Extensions"
+  zip-project-excluding-git: "VS Code Extensions"
+  RoutinePlanner: "Web/.NET"
+  MIWIM: "Web/Bun"
+  webdlp: "Web/Deno"
+  MedicineRecognitionSystem---Old: "Web/Django"
+  to-png: "Web/Express"
+  MedicineRecognitionSystem---New: "Web/FastAPI"
+  CodeA4: "Web/Flask"
+  DSA: "Web/Frontend/Vanilla"
+  games: "Web/Frontend/Vanilla"
+  MDview: "Web/Frontend/Vanilla"
+  ReFlow: "Web/Frontend/Vanilla"
+  wordweave: "Web/Frontend/Vanilla"
+  diffPad: "Web/Frontend/With Libraries"
+  Magic_ReWrite: "Web/Frontend/With Libraries"
+  suGen: "Web/Go"
+  Blog: "Web/Hugo"
+  nishantmajhi.github.io: "Web/Jekyll"
+  KhaataGaata: "Web/Next.js"
+  Crepuscule-Slog: "Web/Node"
+  cscli-api: "Web/PHP"
+  eRAS: "Web/PHP"
+  assignmentwizard: "Web/PWA"
+  Hostile-Horizon: "Web/PWA"
+  torrondola: "Web/PWA"
+  Tunnel-Arcade: "Web/PWA"
+  Translucent-Kanban: "Web/React"
+  Icon-Forge: "Web/Svelte"
+  PDF-Splice: "Web/Vue"
+  OfficeMetadataEditor: "WPF"
+
+markdown: kramdown
+plugins:
+  - jekyll-sitemap
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - package.json
+  - tests
+  - review.md
+  - THIRD_PARTY.md
+  - LICENSE
