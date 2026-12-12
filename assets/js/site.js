@@ -342,7 +342,7 @@
       // reaches it, then is carried down and off the bottom edge, falling
       // faster as it goes and swaying as it falls.
       const t = (now - phaseStart) / 1000;
-      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      const dt = Math.min(0.1, (now - lastNow) / 1000);
       lastNow = now;
       const fall = BH * 1.15 * dt, sway = BW * 0.09 * dt;
       pixels.fill(0);
@@ -557,7 +557,10 @@
         }
       }
       const n = grains.length / 3;
-      const sand = { g, out, px, w, h, n, anim: 0, AT: new Int32Array(n), COL: new Uint32Array(n), IN: new Float32Array(n) };
+      // the screenshot itself, at the canvas's size, for what the wind uncovers
+      const SRC = new Uint32Array(src.buffer.slice(0));
+      for (let k = 0; k < SRC.length; k++) SRC[k] |= 0xff000000;
+      const sand = { g, out, px, w, h, n, SRC, anim: 0, AT: new Int32Array(n), COL: new Uint32Array(n), IN: new Float32Array(n) };
       for (let k = 0; k < n; k++) {
         sand.AT[k] = grains[k * 3];
         sand.COL[k] = grains[k * 3 + 1];
@@ -566,7 +569,7 @@
       holder.sand = sand;
       // Hovered while it was still loading: the screenshot is showing, so
       // there is nothing to blow away; the sand is poured when the hand leaves.
-      if (!holder.classList.contains("bare")) pourIn(sand);
+      if (!holder.open) pourIn(sand);
     };
     if (img.complete && img.naturalWidth) begin();
     else img.addEventListener("load", begin, { once: true });
@@ -598,47 +601,54 @@
    * wind comes from the right and carries the sand out past the left edge;
    * dir 1: from the left, out past the right edge. The grains nearest the
    * wind go first, each a little early or late and taken a little harder or
-   * softer, so no two hovers blow alike.
+   * softer, so no two hovers blow alike. The screenshot shows only where the
+   * sand has gone, a ragged edge following the wind across; then after().
    */
-  function blowAway(sand, dir) {
+  function blowAway(sand, dir, after) {
     cancelAnimationFrame(sand.anim);
-    const { px, AT, COL, w, h, n } = sand;
-    const X = new Float32Array(n), Y = new Float32Array(n);
-    const VX = new Float32Array(n), VY = new Float32Array(n);
-    const D = new Float32Array(n), K = new Float32Array(n);
+    const { px, AT, COL, SRC, w, h, n } = sand;
+    const REV = new Float32Array(w), JIT = new Float32Array(h);
+    for (let x = 0; x < w; x++) REV[x] = (dir < 0 ? (w - x) / w : x / w) * 0.45 + 0.2;
+    for (let y = 0; y < h; y++) JIT[y] = Math.random() * 0.15;
+    const bare = 0.45 + 0.2 + 0.15; // by when all of the screenshot shows
+    // Each grain's flight is worked out from the time alone, so it looks the
+    // same at any frame rate: it waits D seconds, then is carried downwind
+    // faster and faster (A), drifting up or down (V) and fluttering (F, P).
+    const X0 = new Float32Array(n), Y0 = new Float32Array(n);
+    const D = new Float32Array(n), A = new Float32Array(n), V = new Float32Array(n);
+    const F = new Float32Array(n), P = new Float32Array(n);
     for (let k = 0; k < n; k++) {
-      const x = AT[k] % w, y = (AT[k] / w) | 0;
-      X[k] = x;
-      Y[k] = y;
+      const x = AT[k] % w;
+      X0[k] = x;
+      Y0[k] = (AT[k] / w) | 0;
       const upwind = dir < 0 ? (w - x) / w : x / w; // 0 at the edge the wind comes from
       D[k] = upwind * 0.45 + Math.random() * 0.3;
-      K[k] = 0.6 + Math.random() * 0.8;
-      VY[k] = (Math.random() - 0.5) * h * 0.1;
+      A[k] = dir * w * (1.4 + Math.random() * 2.2);
+      V[k] = (Math.random() - 0.5) * h * 0.25;
+      F[k] = 6 + Math.random() * 10;
+      P[k] = Math.random() * TAU;
     }
+    const flutter = h * 0.025;
     const t0 = performance.now();
-    let last = t0;
     const step = (now) => {
       const t = (now - t0) / 1000;
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      const push = dir * w * 3.4 * dt, lift = h * 0.9 * dt;
-      px.fill(0);
+      // under the sand, the screenshot, where the wind has been
+      for (let y = 0, i = 0; y < h; y++) {
+        const late = JIT[y];
+        for (let x = 0; x < w; x++, i++) px[i] = t > REV[x] + late ? SRC[i] : 0;
+      }
       let left = 0;
       for (let k = 0; k < n; k++) {
-        if (X[k] < 0 || X[k] >= w) continue; // carried off
-        if (t > D[k]) {
-          VX[k] += push * K[k];
-          VY[k] += (Math.random() - 0.5) * lift;
-          X[k] += VX[k] * dt;
-          Y[k] += VY[k] * dt;
-        }
-        const x = X[k] | 0, y = Y[k] | 0;
-        if (x < 0 || x >= w) continue;
+        const s = t - D[k];
+        const x = s > 0 ? (X0[k] + A[k] * s * s) | 0 : X0[k];
+        if (x < 0 || x >= w) continue; // carried off
         left++;
+        const y = s > 0 ? (Y0[k] + V[k] * s + Math.sin(s * F[k] + P[k]) * flutter) | 0 : Y0[k];
         if (y >= 0 && y < h) px[y * w + x] = COL[k];
       }
       sand.g.putImageData(sand.out, 0, 0);
-      if (left && t < 4) sand.anim = requestAnimationFrame(step);
+      if ((left || t < bare) && t < 4) sand.anim = requestAnimationFrame(step);
+      else if (after) after();
     };
     sand.anim = requestAnimationFrame(step);
   }
@@ -653,16 +663,20 @@
     return odd ? -1 : 1;
   }
 
+  // holder.open: the hand is on the work. The "bare" class shows the <img>,
+  // once the wind has drawn the whole screenshot onto the canvas anyway.
   function uncover(holder) {
-    holder.classList.add("bare");
-    if (holder.sand && !still) blowAway(holder.sand, windFor(holder));
+    if (holder.open) return;
+    holder.open = true;
+    if (!holder.sand || still) return holder.classList.add("bare");
+    blowAway(holder.sand, windFor(holder), () => holder.open && holder.classList.add("bare"));
   }
   function cover(holder) {
-    if (!holder.classList.contains("bare")) return;
-    if (!holder.sand) return holder.classList.remove("bare");
-    if (still) return holder.classList.remove("bare");
+    if (!holder.open) return;
+    holder.open = false;
+    if (!holder.sand || still) return holder.classList.remove("bare");
     // the sand settles back over the screenshot, which goes once it is covered
-    pourIn(holder.sand, () => holder.classList.remove("bare"));
+    pourIn(holder.sand, () => !holder.open && holder.classList.remove("bare"));
   }
 
   document.querySelectorAll(".work").forEach((work) => {
