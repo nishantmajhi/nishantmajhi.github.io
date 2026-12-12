@@ -24,9 +24,10 @@
     const canvas = document.getElementById(id);
     if (!canvas) return null;
     const host = canvas.parentElement;
-    const rect = host ? host.getBoundingClientRect() : canvas.getBoundingClientRect();
-    const W = Math.max(Math.round(rect.width), 240);
-    const H = Math.max(Math.round(rect.height), 130);
+    // Layout size, not on-screen size: the book may be scaled down (book.js).
+    const box = host || canvas;
+    const W = Math.max(Math.round(box.offsetWidth), 240);
+    const H = Math.max(Math.round(box.offsetHeight), 130);
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);

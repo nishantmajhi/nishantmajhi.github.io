@@ -108,7 +108,32 @@
     </div>
   `;
 
-  /* ── MEASURE LIVE PAGE-BODY GEOMETRY ── */
+  /* ── KEEP THE SPREAD ON SMALL SCREENS ──
+     The spread (explanation on the left page, its diagram on the right) is
+     laid out for a book at least MIN_SPREAD_H tall. On a shorter screen the
+     text would spill onto extra pages, each facing a blank one, and the
+     pairing would come apart. Instead the book is laid out at
+     MIN_SPREAD_H, keeping its shape, and scaled down to the space it has:
+     the same pages, only smaller. */
+  const MIN_SPREAD_H = 640;
+
+  function fitBookToScreen() {
+    bookEl.style.width = "";
+    bookEl.style.height = "";
+    bookEl.style.scale = "";
+    if (isSingleMode) return;
+    const w = bookEl.offsetWidth;
+    const h = bookEl.offsetHeight;
+    if (!h || h >= MIN_SPREAD_H) return;
+    const s = h / MIN_SPREAD_H;
+    bookEl.style.width = w / s + "px";
+    bookEl.style.height = MIN_SPREAD_H + "px";
+    bookEl.style.scale = String(s);
+  }
+
+  /* ── MEASURE LIVE PAGE-BODY GEOMETRY ──
+     Layout sizes (offsetWidth/offsetHeight), not on-screen ones, so a
+     scaled-down book paginates as it would at full size. */
   function measurePageBox() {
     const probe = document.createElement("div");
     probe.className = "leaf";
@@ -125,11 +150,12 @@
     `;
     bookEl.appendChild(probe);
     const body = probe.querySelector(".page-body");
-    const rect = body.getBoundingClientRect();
+    const width = body.offsetWidth;
+    const height = body.offsetHeight;
     probe.remove();
     return {
-      width: Math.max(200, Math.floor(rect.width)),
-      height: Math.max(220, Math.floor(rect.height) - 6),
+      width: Math.max(200, Math.floor(width)),
+      height: Math.max(220, Math.floor(height) - 6),
     };
   }
 
@@ -627,6 +653,7 @@
     clearFlipTimers();
     isSingleMode = window.innerWidth < SINGLE_BREAKPOINT;
     bookEl.classList.toggle("single-mode", isSingleMode);
+    fitBookToScreen();
 
     const builtPages = await buildPagesDynamic();
     if (gen !== mountGen) return; // Superseded by a newer resize/MathJax mount
