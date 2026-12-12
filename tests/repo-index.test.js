@@ -152,11 +152,10 @@ const FILED_AT = {
   "to-png": "Web/Express",
   ReFlow: "Web/Frontend/Vanilla",
   "site-isolator": "Electron",
-  "Hostile-Horizon": "Web/PWA",
-  "Tunnel-Arcade": "Web/PWA",
-  torrondola: "Web/PWA",
   wordweave: "Web/Frontend/Vanilla",
-  games: "Web/Frontend/Vanilla",
+  // 2026-12-12: renamed from games, and holds Hostile Horizon, Tunnel Arcade
+  // and Torrondola, whose own repositories the author had deleted.
+  Games: "Web/Frontend/Vanilla",
   MDview: "Web/Frontend/Vanilla",
   // The Next.js original still holds the remote; the Tauri port replaces it.
   "3D-Periodic-Table": "Tauri",
@@ -166,6 +165,12 @@ const FILED_AT = {
   eRAS: "Web/PHP",
   JAPE: "Browser Extensions",
   cscli: "Haskell",
+  // 2026-12-12, the author: filed by how they are built. No libraries: Vanilla;
+  // secret-prompts carries hash-wasm: With Libraries.
+  NekoWeb: "Web/Frontend/Vanilla",
+  "Saffa-Sungur": "Web/Frontend/Vanilla",
+  "SE-Term-Of-The-Day": "Web/Frontend/Vanilla",
+  "secret-prompts": "Web/Frontend/With Libraries",
 };
 
 /* The private repositories of the projects filed under Personal/. */
@@ -178,7 +183,7 @@ test("renamed and moved projects are filed where the archive keeps them", () => 
 
 test("the old names of renamed repositories are gone", () => {
   const { repo_categories } = readConfig(readSource("_config.yml"));
-  for (const old of ["docxDiff", "llmctx"]) assert.ok(!(old in repo_categories), old);
+  for (const old of ["docxDiff", "llmctx", "games", "Hostile-Horizon", "Tunnel-Arcade", "torrondola"]) assert.ok(!(old in repo_categories), old);
 });
 
 test("the Personal repositories are hidden, and given no folder", () => {

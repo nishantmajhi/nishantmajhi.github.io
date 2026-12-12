@@ -5,7 +5,13 @@ licence that allows it to be used from here.
 
 ## Copied into the repository
 
-Nothing. SimLoan and TrigEqK used to carry copies of Chart.js 4.4.1, the
+The site's icon (`favicon.ico`, `assets/lotus-32.png`, `assets/lotus-180.png`)
+is the lotus from Microsoft's [Fluent Emoji](https://github.com/microsoft/fluentui-emoji)
+(`assets/Lotus/3D/lotus_3d.png`), resized. MIT licence, Copyright (c)
+Microsoft Corporation. Chosen by the author on 2026-12-12; the bowling ball
+is the games site's.
+
+No code. SimLoan and TrigEqK used to carry copies of Chart.js 4.4.1, the
 Tabler Icons 3.19.0 stylesheet and math.js 12.4.2; the author's 2026-12-09
 update replaced them with the pages' own code (a canvas chart and inline SVG
 icons in SimLoan, `TrigEqK/trig.js`) and removed the copies.

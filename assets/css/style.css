@@ -94,11 +94,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   object-fit: cover; opacity: 0; border-radius: 3px;
   transition: opacity 0.7s var(--ease);
 }
-.plate canvas { transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); }
-/* under the sand, the thing itself */
-.work:hover .plate img, .work:focus-visible .plate img { opacity: 1; }
-.work:hover .plate canvas, .work:focus-visible .plate canvas { opacity: 0; transform: scale(1.03); }
-html:not(.js) .plate img { opacity: 1; }
+.plate canvas { transition: opacity 0.7s var(--ease); }
+/* under the sand, the thing itself: site.js blows the sand off it on hover
+   and pours it back after; with reduced motion the two simply cross-fade */
+.plate.bare img { opacity: 1; transition-duration: 0.15s; }
+.still .plate.bare canvas { opacity: 0; }
+html:not(.js) .plate img, .plate.plain img { opacity: 1; }
 
 .cap { display: flex; align-items: baseline; gap: 14px; margin-top: 16px; }
 .works li:nth-child(odd) .cap { flex-direction: row-reverse; text-align: right; }

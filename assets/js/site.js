@@ -15,6 +15,7 @@
 
   const TAU = Math.PI * 2;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.documentElement.classList.toggle("still", still);
   const $ = (id) => document.getElementById(id);
 
   // mulberry32
@@ -222,7 +223,8 @@
   let stale = true;
 
   const FLIGHT = 0.75; // seconds a grain takes from the centre to its place
-  const SWEEP = 2.3;
+  const GUST = 6; // seconds after which any grain the wind has not yet carried off is let go
+  let lastNow = 0;
 
   function measure() {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -336,19 +338,28 @@
     }
 
     if (phase === "sweep") {
-      const k = Math.min(1, (now - phaseStart) / 1000 / SWEEP);
-      const e = k * k * (3 - 2 * k);
+      // A wind from the top of the screen: each grain stays put until it
+      // reaches it, then is carried down and off the bottom edge, falling
+      // faster as it goes and swaying as it falls.
+      const t = (now - phaseStart) / 1000;
+      const dt = Math.min(0.05, (now - lastNow) / 1000);
+      lastNow = now;
+      const fall = BH * 1.15 * dt, sway = BW * 0.09 * dt;
       pixels.fill(0);
+      let left = 0;
       for (let i = 0; i < count; i++) {
-        // each grain spirals in, the outer ones turning further
-        const r = HR[i] * (1 - e) * (1 - e * 0.5 * DELAY[i]);
-        const a = HA[i] + e * e * (2.2 + DELAY[i] * 2.4);
-        X[i] = CX + Math.cos(a) * r;
-        Y[i] = CY + Math.sin(a) * r;
+        if (Y[i] >= BH) continue; // gone over the edge
+        if (t > DELAY[i]) {
+          VY[i] += fall * HR[i];
+          VX[i] += (Math.sin(t * 2.4 + HA[i]) + (Math.random() - 0.5) * 2.2) * sway;
+          X[i] += VX[i] * dt;
+          Y[i] += VY[i] * dt;
+        }
+        left++;
         plot(i);
       }
       ctx.putImageData(image, 0, 0);
-      if (k >= 1) pour(freshSeed());
+      if (!left || t > GUST) pour(freshSeed());
       return;
     }
 
@@ -446,14 +457,19 @@
   function sweep() {
     if (phase === "sweep") return;
     if (still) return pour(freshSeed());
+    // Wind from the top, never the same twice: the upper sand lifts first,
+    // each grain a little early or late, and each taken a little harder or
+    // softer. It blows downward, toward what is further down the page.
+    const top = CY - RAD, span = 2 * RAD;
     for (let i = 0; i < count; i++) {
-      const dx = X[i] - CX, dy = Y[i] - CY;
-      HR[i] = Math.hypot(dx, dy);
-      HA[i] = Math.atan2(dy, dx);
-      DELAY[i] = Math.min(1, HR[i] / RAD);
+      DELAY[i] = Math.max(0, (Y[i] - top) / span) * 1.3 + Math.random() * 0.7;
+      HR[i] = 0.55 + Math.random() * 0.9; // how hard the wind takes this grain
+      HA[i] = Math.random() * TAU; // where it is in its sway
+      VX[i] = (Math.random() - 0.5) * BW * 0.02;
+      VY[i] = Math.random() * BH * 0.12;
     }
     phase = "sweep";
-    phaseStart = performance.now();
+    phaseStart = lastNow = performance.now();
   }
   $("sweep").addEventListener("click", sweep);
 
@@ -540,22 +556,123 @@
           grains.push(y * w + x, (255 << 24) | (b << 16) | (gg << 8) | r, Math.hypot(dx, dy) * 1.5 + rand() * 0.25);
         }
       }
-      if (still) {
-        for (let n = 0; n < grains.length; n += 3) px[grains[n]] = grains[n + 1];
-        return g.putImageData(out, 0, 0);
+      const n = grains.length / 3;
+      const sand = { g, out, px, w, h, n, anim: 0, AT: new Int32Array(n), COL: new Uint32Array(n), IN: new Float32Array(n) };
+      for (let k = 0; k < n; k++) {
+        sand.AT[k] = grains[k * 3];
+        sand.COL[k] = grains[k * 3 + 1];
+        sand.IN[k] = grains[k * 3 + 2];
       }
-      const t0 = performance.now();
-      const step = (now) => {
-        const t = (now - t0) / 1500;
-        for (let n = 0; n < grains.length; n += 3) if (grains[n + 2] < t) px[grains[n]] = grains[n + 1];
-        g.putImageData(out, 0, 0);
-        if (t < 1.2) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
+      holder.sand = sand;
+      // Hovered while it was still loading: the screenshot is showing, so
+      // there is nothing to blow away; the sand is poured when the hand leaves.
+      if (!holder.classList.contains("bare")) pourIn(sand);
     };
     if (img.complete && img.naturalWidth) begin();
     else img.addEventListener("load", begin, { once: true });
   }
+
+  // Pour a plate's sand, from the middle outwards; then call after().
+  function pourIn(sand, after) {
+    cancelAnimationFrame(sand.anim);
+    const { px, AT, COL, IN, n } = sand;
+    px.fill(0);
+    if (still) {
+      for (let k = 0; k < n; k++) px[AT[k]] = COL[k];
+      sand.g.putImageData(sand.out, 0, 0);
+      return after && after();
+    }
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = (now - t0) / 1500;
+      for (let k = 0; k < n; k++) if (IN[k] < t) px[AT[k]] = COL[k];
+      sand.g.putImageData(sand.out, 0, 0);
+      if (t < 1.2) sand.anim = requestAnimationFrame(step);
+      else if (after) after();
+    };
+    sand.anim = requestAnimationFrame(step);
+  }
+
+  /*
+   * Blow a plate's sand away to reveal the screenshot under it. dir -1: the
+   * wind comes from the right and carries the sand out past the left edge;
+   * dir 1: from the left, out past the right edge. The grains nearest the
+   * wind go first, each a little early or late and taken a little harder or
+   * softer, so no two hovers blow alike.
+   */
+  function blowAway(sand, dir) {
+    cancelAnimationFrame(sand.anim);
+    const { px, AT, COL, w, h, n } = sand;
+    const X = new Float32Array(n), Y = new Float32Array(n);
+    const VX = new Float32Array(n), VY = new Float32Array(n);
+    const D = new Float32Array(n), K = new Float32Array(n);
+    for (let k = 0; k < n; k++) {
+      const x = AT[k] % w, y = (AT[k] / w) | 0;
+      X[k] = x;
+      Y[k] = y;
+      const upwind = dir < 0 ? (w - x) / w : x / w; // 0 at the edge the wind comes from
+      D[k] = upwind * 0.45 + Math.random() * 0.3;
+      K[k] = 0.6 + Math.random() * 0.8;
+      VY[k] = (Math.random() - 0.5) * h * 0.1;
+    }
+    const t0 = performance.now();
+    let last = t0;
+    const step = (now) => {
+      const t = (now - t0) / 1000;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const push = dir * w * 3.4 * dt, lift = h * 0.9 * dt;
+      px.fill(0);
+      let left = 0;
+      for (let k = 0; k < n; k++) {
+        if (X[k] < 0 || X[k] >= w) continue; // carried off
+        if (t > D[k]) {
+          VX[k] += push * K[k];
+          VY[k] += (Math.random() - 0.5) * lift;
+          X[k] += VX[k] * dt;
+          Y[k] += VY[k] * dt;
+        }
+        const x = X[k] | 0, y = Y[k] | 0;
+        if (x < 0 || x >= w) continue;
+        left++;
+        if (y >= 0 && y < h) px[y * w + x] = COL[k];
+      }
+      sand.g.putImageData(sand.out, 0, 0);
+      if (left && t < 4) sand.anim = requestAnimationFrame(step);
+    };
+    sand.anim = requestAnimationFrame(step);
+  }
+
+  // Which way the wind blows over a work: from the side away from the thread.
+  const works = $("works");
+  function windFor(holder) {
+    const twoColumns = getComputedStyle(works).gridTemplateColumns.trim().split(/\s+/).length > 1;
+    if (!twoColumns) return 1; // one column, right of the thread
+    const li = holder.closest("li");
+    const odd = [...works.children].indexOf(li) % 2 === 0; // 1st, 3rd, ... sit on the left
+    return odd ? -1 : 1;
+  }
+
+  function uncover(holder) {
+    holder.classList.add("bare");
+    if (holder.sand && !still) blowAway(holder.sand, windFor(holder));
+  }
+  function cover(holder) {
+    if (!holder.classList.contains("bare")) return;
+    if (!holder.sand) return holder.classList.remove("bare");
+    if (still) return holder.classList.remove("bare");
+    // the sand settles back over the screenshot, which goes once it is covered
+    pourIn(holder.sand, () => holder.classList.remove("bare"));
+  }
+
+  document.querySelectorAll(".work").forEach((work) => {
+    const holder = work.querySelector(".plate");
+    if (!holder) return;
+    work.addEventListener("mouseenter", () => uncover(holder));
+    work.addEventListener("mouseleave", () => cover(holder));
+    work.addEventListener("focus", () => work.matches(":focus-visible") && uncover(holder));
+    work.addEventListener("blur", () => cover(holder));
+  });
 
   const plates = new IntersectionObserver(
     (entries) => {

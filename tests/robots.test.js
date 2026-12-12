@@ -45,12 +45,10 @@ test("robots.txt keeps crawlers out of secret-prompts, and only that", () => {
 const PROJECT_SITEMAPS = {
   DSA: "Web/Frontend/Vanilla/DSA",
   ReFlow: "Web/Frontend/Vanilla/ReFlow",
-  "Hostile-Horizon": "Web/PWA/Hostile Horizon",
-  "Tunnel-Arcade": "Web/PWA/Tunnel Arcade",
-  torrondola: "Web/PWA/torrondola",
   wordweave: "Web/Frontend/Vanilla/wordweave",
-  games: "Web/Frontend/Vanilla/manishmajhimidackertech.github.io",
-  "SE-Term-Of-The-Day": "Web/PWA/SE Term Of The Day",
+  // its one sitemap lists the games page and the three games in its folders
+  Games: "Web/Frontend/Vanilla/Games",
+  "SE-Term-Of-The-Day": "Web/Frontend/Vanilla/SE Term Of The Day",
   "Saffa-Sungur": "Web/Frontend/Vanilla/Saffa Sungur",
   assignmentwizard: "Web/PWA/assignmentwizard",
   diffPad: "Web/Frontend/With Libraries/diffPad",

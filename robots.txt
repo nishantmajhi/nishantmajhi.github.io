@@ -11,11 +11,8 @@ Disallow: /secret-prompts/
 Sitemap: https://nishantmajhi.github.io/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/DSA/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/ReFlow/sitemap.xml
-Sitemap: https://nishantmajhi.github.io/Hostile-Horizon/sitemap.xml
-Sitemap: https://nishantmajhi.github.io/Tunnel-Arcade/sitemap.xml
-Sitemap: https://nishantmajhi.github.io/torrondola/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/wordweave/sitemap.xml
-Sitemap: https://nishantmajhi.github.io/games/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/Games/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/SE-Term-Of-The-Day/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/Saffa-Sungur/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/assignmentwizard/sitemap.xml
