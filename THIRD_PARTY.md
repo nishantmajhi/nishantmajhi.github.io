@@ -7,7 +7,7 @@ licence that allows it to be used from here.
 
 The site's icon (`favicon.ico`, `assets/lotus-32.png`, `assets/lotus-180.png`)
 is the lotus from Microsoft's [Fluent Emoji](https://github.com/microsoft/fluentui-emoji)
-(`assets/Lotus/3D/lotus_3d.png`), resized. MIT licence, Copyright (c)
+(`assets/Lotus/3D/lotus_3d.png`), cropped to the flower (the source has a transparent margin that drew it smaller than other tab icons) and resized. MIT licence, Copyright (c)
 Microsoft Corporation. Chosen by the author on 2026-12-12; the bowling ball
 is the games site's.
 

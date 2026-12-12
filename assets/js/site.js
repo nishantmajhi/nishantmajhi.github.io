@@ -575,19 +575,35 @@
     else img.addEventListener("load", begin, { once: true });
   }
 
-  // Pour a plate's sand, from the middle outwards; then call after().
-  function pourIn(sand, after) {
+  /*
+   * Pour a plate's sand, from the middle outwards; then call after(). With
+   * over, the sand is poured back over the screenshot: it starts uncovered,
+   * and each part of it goes dark just after the sand reaches it.
+   */
+  function pourIn(sand, after, over) {
     cancelAnimationFrame(sand.anim);
-    const { px, AT, COL, IN, n } = sand;
+    const { px, AT, COL, IN, n, SRC, w, h } = sand;
     px.fill(0);
     if (still) {
       for (let k = 0; k < n; k++) px[AT[k]] = COL[k];
       sand.g.putImageData(sand.out, 0, 0);
       return after && after();
     }
+    if (over && !sand.HIDE) {
+      // when each pixel of the screenshot is covered: in the same order the
+      // grains arrive, a moment after them, with a ragged edge
+      sand.HIDE = new Float32Array(w * h);
+      for (let y = 0, i = 0; y < h; y++) {
+        for (let x = 0; x < w; x++, i++) {
+          sand.HIDE[i] = Math.hypot((x - w / 2) / w, (y - h / 2) / w) * 1.5 + 0.08 + Math.random() * 0.15;
+        }
+      }
+    }
+    const HIDE = over ? sand.HIDE : null;
     const t0 = performance.now();
     const step = (now) => {
       const t = (now - t0) / 1500;
+      if (HIDE) for (let i = 0; i < px.length; i++) px[i] = t > HIDE[i] ? 0 : SRC[i];
       for (let k = 0; k < n; k++) if (IN[k] < t) px[AT[k]] = COL[k];
       sand.g.putImageData(sand.out, 0, 0);
       if (t < 1.2) sand.anim = requestAnimationFrame(step);
@@ -664,7 +680,9 @@
   }
 
   // holder.open: the hand is on the work. The "bare" class shows the <img>,
-  // once the wind has drawn the whole screenshot onto the canvas anyway.
+  // which sits above the canvas, once the wind has drawn the whole screenshot
+  // onto the canvas anyway; it goes as soon as the hand leaves, so the sand
+  // poured back on the canvas is seen.
   function uncover(holder) {
     if (holder.open) return;
     holder.open = true;
@@ -674,9 +692,11 @@
   function cover(holder) {
     if (!holder.open) return;
     holder.open = false;
-    if (!holder.sand || still) return holder.classList.remove("bare");
-    // the sand settles back over the screenshot, which goes once it is covered
-    pourIn(holder.sand, () => !holder.open && holder.classList.remove("bare"));
+    const uncovered = holder.classList.contains("bare");
+    holder.classList.remove("bare");
+    if (!holder.sand || still) return;
+    // the sand settles back over the screenshot, covering it as it lands
+    pourIn(holder.sand, null, uncovered);
   }
 
   document.querySelectorAll(".work").forEach((work) => {
