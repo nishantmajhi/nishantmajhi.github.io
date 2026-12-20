@@ -176,6 +176,7 @@ const FILED_AT = {
   QuickPush: "C/Windows Context Menu",
   RenameToParent: "C/Windows Context Menu",
   "Intelligent-CopyPaste": "C/Windows Widgets",
+  "Neplai-IME": "C/Windows Widgets",
   // 2026-12-20, the author: a Wails desktop app, filed under Wails.
   Magic_ReWrite: "Wails",
 };
