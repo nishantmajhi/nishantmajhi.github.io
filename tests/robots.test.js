@@ -50,7 +50,6 @@ const PROJECT_SITEMAPS = {
   Games: "Web/Frontend/Vanilla/Games",
   "SE-Term-Of-The-Day": "Web/Frontend/Vanilla/SE Term Of The Day",
   "Saffa-Sungur": "Web/Frontend/Vanilla/Saffa Sungur",
-  assignmentwizard: "Web/PWA/assignmentwizard",
   diffPad: "Web/Frontend/With Libraries/diffPad",
   "Icon-Forge": "Web/Svelte/Icon Forge",
   "PDF-Splice": "Web/Vue/PDF Splice",

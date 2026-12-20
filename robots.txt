@@ -15,7 +15,6 @@ Sitemap: https://nishantmajhi.github.io/wordweave/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/Games/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/SE-Term-Of-The-Day/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/Saffa-Sungur/sitemap.xml
-Sitemap: https://nishantmajhi.github.io/assignmentwizard/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/diffPad/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/Icon-Forge/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/PDF-Splice/sitemap.xml
