@@ -9,7 +9,9 @@ function searchFor(query, engine = "brave") {
   const document = fakeDocument({ query_string: { value: query } });
   document.querySelector = (sel) => (sel === 'input[name="company"]:checked' ? { value: engine } : null);
   const window = { location: { href: "about:home" } };
-  const ctx = load("BetterHome/script.js", { globals: { document, window } });
+  // The script saves the query instead of leaving the page when offline.
+  const navigator = { onLine: true };
+  const ctx = load("BetterHome/script.js", { globals: { document, window, navigator } });
   ctx.search();
   return window.location.href;
 }
