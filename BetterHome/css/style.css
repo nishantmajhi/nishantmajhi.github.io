@@ -145,3 +145,14 @@ html,
 body {
   overscroll-behavior: none;
 }
+
+#offline-notice {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--input-color);
+  text-align: center;
+}
+
+#offline-notice[hidden] {
+  display: none;
+}
