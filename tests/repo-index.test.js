@@ -171,6 +171,11 @@ const FILED_AT = {
   "Saffa-Sungur": "Web/Frontend/Vanilla",
   "SE-Term-Of-The-Day": "Web/Frontend/Vanilla",
   "secret-prompts": "Web/Frontend/With Libraries",
+  // 2026-12-20, the author: C's Explorer extensions and widgets get folders of their own.
+  "Live-Server": "C/Windows Context Menu",
+  QuickPush: "C/Windows Context Menu",
+  RenameToParent: "C/Windows Context Menu",
+  "Intelligent-CopyPaste": "C/Windows Widgets",
   // 2026-12-20, the author: a Wails desktop app, filed under Wails.
   Magic_ReWrite: "Wails",
 };
