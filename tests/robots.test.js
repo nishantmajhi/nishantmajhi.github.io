@@ -52,7 +52,6 @@ const PROJECT_SITEMAPS = {
   "Saffa-Sungur": "Web/Frontend/Vanilla/Saffa Sungur",
   assignmentwizard: "Web/PWA/assignmentwizard",
   diffPad: "Web/Frontend/With Libraries/diffPad",
-  Magic_ReWrite: "Web/Frontend/With Libraries/Magic_ReWrite",
   "Icon-Forge": "Web/Svelte/Icon Forge",
   "PDF-Splice": "Web/Vue/PDF Splice",
   MIWIM: "Web/Bun/MIWIM",

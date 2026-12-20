@@ -171,6 +171,8 @@ const FILED_AT = {
   "Saffa-Sungur": "Web/Frontend/Vanilla",
   "SE-Term-Of-The-Day": "Web/Frontend/Vanilla",
   "secret-prompts": "Web/Frontend/With Libraries",
+  // 2026-12-20, the author: a Wails desktop app, filed under Wails.
+  Magic_ReWrite: "Wails",
 };
 
 /* The private repositories of the projects filed under Personal/. */
