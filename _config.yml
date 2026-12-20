@@ -15,6 +15,7 @@ hidden_repos:
   - Home
   - consultancy
   - FraGenesis
+  - ReportCard
 
 # How the Index labels each repository's language: these four share one
 # heading, the rest are renamed below, and a repo can be given its own.
@@ -75,7 +76,6 @@ repo_categories:
   wordgit: "Microsoft Word Extensions"
   budget_tracker: "Python"
   LANDesk: "Python"
-  ReportCard: "QBASIC"
   QIC: "Quadratic Parser"
   QIC---Frontend: "Quadratic Parser"
   genctx: "Rust"

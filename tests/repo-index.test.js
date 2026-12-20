@@ -194,6 +194,14 @@ test("the old names of renamed repositories are gone", () => {
   for (const old of ["docxDiff", "llmctx", "games", "Hostile-Horizon", "Tunnel-Arcade", "torrondola"]) assert.ok(!(old in repo_categories), old);
 });
 
+// 2026-12-20, the author: QBASIC leaves the Index (and the archive).
+test("QBASIC is gone from the Index: ReportCard is hidden and filed nowhere", () => {
+  const { hidden_repos, repo_categories } = readConfig(readSource("_config.yml"));
+  assert.ok(hidden_repos.includes("ReportCard"), "ReportCard is hidden");
+  assert.ok(!("ReportCard" in repo_categories), "ReportCard has no folder");
+  assert.ok(!Object.values(repo_categories).some((p) => p.split("/")[0] === "QBASIC"), "no QBASIC heading");
+});
+
 test("the Personal repositories are hidden, and given no folder", () => {
   const { hidden_repos, repo_categories } = readConfig(readSource("_config.yml"));
   for (const repo of PERSONAL) {
