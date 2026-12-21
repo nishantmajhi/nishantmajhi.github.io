@@ -74,10 +74,3 @@
   thumb: "timepass.png"
   byline: "html · js"
   desc: "A quick-fire arithmetic quiz against the clock — for killing time a little more productively."
-
-- title: "Search Portal"
-  index_title: "Search Portal"
-  folder: "BetterHome"
-  thumb: "betterhome.png"
-  byline: "html · css"
-  desc: "A new-tab home page — pick an engine, one search box, nothing else competing for your attention."

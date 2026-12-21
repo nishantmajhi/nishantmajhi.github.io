@@ -6,7 +6,6 @@ const SITE = "https://nishantmajhi.github.io";
 const PAGES = {
   Anticipator: "anticipator.png",
   BankVsRelative: "bankvsrelative.png",
-  BetterHome: "betterhome.png",
   ConicSections: "conicsections.png",
   NameCodes: "namecodes.png",
   nBase: "nbase.png",

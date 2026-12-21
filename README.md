@@ -3,10 +3,10 @@
 Manish Majhi's personal site, published by GitHub Pages at
 <https://nishantmajhi.github.io/>. It is a Jekyll site with two parts:
 
-- **The home page**: a sand mandala, a list of twelve small web projects
+- **The home page**: a sand mandala, a list of eleven small web projects
   ("Works"), and a searchable list of every public repository on the
   `nishantmajhi` GitHub account.
-- **The twelve projects**, each a self-contained static page in its own
+- **The eleven projects**, each a self-contained static page in its own
   folder of this repository, served at `/<folder>/`.
 
 Because this repository is the account's *user site*, its `robots.txt` is the
@@ -28,7 +28,6 @@ project sites other repositories publish under it.
 | `NameCodes/` | Turns a first name into a short consonant code, and tracks the codes taken |
 | `Anticipator/` | Grade points, GPA and final grade for the grade IX/X subjects |
 | `TimePass/` | A mental-arithmetic quiz |
-| `BetterHome/` | A new-tab search page for Brave, DuckDuckGo or Mojeek |
 
 None of them needs a build step or a server: open its `index.html` from any
 static server. SimLoan and TrigEqK use libraries copied into their folders;

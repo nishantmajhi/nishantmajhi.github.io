@@ -15,7 +15,7 @@
  *
  * Nothing leaves the machine. Every request that is not to the local server
  * is intercepted: the GitHub API is answered with whatever the check says,
- * and everything else -- web fonts, MathJax, search engines -- is refused,
+ * and everything else -- web fonts, MathJax -- is refused,
  * and recorded so a check can assert on it.
  *
  * The project index (index.html) is a Jekyll template. It is checked on a
@@ -377,7 +377,6 @@ const PAGES = [
   "__index.html",
   "Anticipator/",
   "BankVsRelative/",
-  "BetterHome/",
   "ConicSections/",
   "NameCodes/",
   "nBase/",
@@ -655,28 +654,6 @@ check("regression: TERMLINK: CONTINUE resumes at the saved mission", async ({ pa
   await page.eval(click("#continueBtn"));
   const objective = await page.eval(textOf("#objectiveBox"));
   if (!objective.includes("CLASSIFIED")) throw new Error(objective);
-});
-
-/* -- BetterHome ------------------------------------------------------------- */
-
-check("BetterHome: a query goes to the engine picked", async ({ page, server }) => {
-  await open(page, server, "BetterHome/");
-  await page.eval(click('input[value="duckduckgo"]'));
-  await page.eval(setValue("#query_string", "nepal"));
-  await page.eval(click("#search-button"));
-  await sleep(300);
-  if (!page.refused.some((u) => u.startsWith("https://duckduckgo.com/?q=nepal"))) {
-    throw new Error(`no search request: ${page.refused.join(", ")}`);
-  }
-});
-
-check("regression: BetterHome: a query of spaces goes nowhere", async ({ page, server }) => {
-  await open(page, server, "BetterHome/");
-  await page.eval(setValue("#query_string", "   "));
-  await page.eval(click("#search-button"));
-  await sleep(300);
-  const searched = page.refused.filter((u) => /brave|duckduckgo|mojeek/.test(u));
-  if (searched.length) throw new Error(`searched for spaces: ${searched.join(", ")}`);
 });
 
 /* -- the project index ------------------------------------------------------ */
