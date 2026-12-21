@@ -75,8 +75,8 @@ falls back to a heading for its language, after the folders:
 A row reads as the repository's description, or its name if it has none.
 The tally above the list counts the repositories and headings shown.
 
-`hidden_repos` holds this site, other meta repositories, and the private ones
-filed under `Personal/`. It only hides them from this page: the API still
+`hidden_repos` holds this site, other meta repositories, the ones filed under
+`Personal/`, and FraGenesis. It only hides them from this page: the API still
 lists any that are public, to anyone who asks.
 
 GitHub allows 60 unauthenticated API requests an hour from each IP address,
@@ -108,7 +108,7 @@ would title the home page "Manish Majhi | " followed by the whole
 description.
 `robots.txt` points to it and keeps crawlers out of `/secret-prompts/`, a
 private page another repository publishes under this domain. It also names
-the sitemap of each of the sixteen project sites other repositories publish
+the sitemap of each of the eleven project sites other repositories publish
 here, because crawlers never read a project site's own `robots.txt`. A new
 project site with a sitemap needs a line there, and an entry in
 `PROJECT_SITEMAPS` in `tests/robots.test.js`, which checks against the
@@ -140,8 +140,8 @@ and in `LICENSE`'s list of what it does not cover.
 Node 22 or later. There are no npm dependencies, so nothing to install.
 
 ```sh
-npm test                 # 194 tests, in node, in a few seconds
-npm run test:browser     # 46 checks of the real pages in headless Chrome or Edge
+npm test                 # 183 tests, in node, in a few seconds
+npm run test:browser     # 43 checks of the real pages in headless Chrome or Edge
 npm run test:build       # builds the site with Jekyll and checks the output
 ```
 

@@ -15,6 +15,8 @@ hidden_repos:
   - Home
   - consultancy
   - FraGenesis
+  - DSA
+  - NekoWeb
 
 # How the Index labels each repository's language: these four share one
 # heading, the rest are renamed below, and a repo can be given its own.
@@ -54,14 +56,14 @@ repo_categories:
   PDF-Page-Capture: "Browser Extensions"
   PrivatePages: "Browser Extensions"
   stealthwriter-sessions: "Browser Extensions"
-  clipboard_history: "C"
+  clipboard_history: "C/Windows Utilities"
   7Seg: "C/GTK"
   gtree: "C"
-  Intelligent-CopyPaste: "C/Windows Widgets"
+  Intelligent-CopyPaste: "C/Windows Utilities"
   LexiGone: "C"
   Live-Server: "C/Windows Context Menu"
   mountain_cipher: "C"
-  Neplai-IME: "C/Windows Widgets"
+  Neplai-IME: "C/Windows Utilities"
   QuickPush: "C/Windows Context Menu"
   RenameToParent: "C/Windows Context Menu"
   UnlimitedTetris: "C++/OpenGL"
@@ -91,10 +93,9 @@ repo_categories:
   to-png: "Web/Express"
   MedicineRecognitionSystem---New: "Web/FastAPI"
   CodeA4: "Web/Flask"
-  DSA: "Web/Frontend/Vanilla"
+  assignmentwizard: "Web/Frontend/Vanilla"
   Games: "Web/Frontend/Vanilla"
   MDview: "Web/Frontend/Vanilla"
-  NekoWeb: "Web/Frontend/Vanilla"
   ReFlow: "Web/Frontend/Vanilla"
   Saffa-Sungur: "Web/Frontend/Vanilla"
   SE-Term-Of-The-Day: "Web/Frontend/Vanilla"
@@ -109,7 +110,7 @@ repo_categories:
   Crepuscule-Slog: "Web/Node"
   cscli-api: "Web/PHP"
   eRAS: "Web/PHP"
-  assignmentwizard: "Web/PWA"
+  BetterHome: "Web/PWA"
   Translucent-Kanban: "Web/React"
   Icon-Forge: "Web/Svelte"
   PDF-Splice: "Web/Vue"

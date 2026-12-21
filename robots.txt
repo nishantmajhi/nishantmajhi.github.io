@@ -9,7 +9,6 @@ Disallow: /secret-prompts/
 # This site's sitemap, then each project site's. A project site's own
 # robots.txt is never read, so this is the only place its sitemap is named.
 Sitemap: https://nishantmajhi.github.io/sitemap.xml
-Sitemap: https://nishantmajhi.github.io/DSA/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/ReFlow/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/wordweave/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/Games/sitemap.xml
@@ -20,3 +19,4 @@ Sitemap: https://nishantmajhi.github.io/Icon-Forge/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/PDF-Splice/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/MIWIM/sitemap.xml
 Sitemap: https://nishantmajhi.github.io/MDview/sitemap.xml
+Sitemap: https://nishantmajhi.github.io/BetterHome/sitemap.xml

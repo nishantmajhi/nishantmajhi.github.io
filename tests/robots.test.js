@@ -43,7 +43,6 @@ test("robots.txt keeps crawlers out of secret-prompts, and only that", () => {
  * to where the project is kept in the archive this repository sits in.
  */
 const PROJECT_SITEMAPS = {
-  DSA: "Web/Frontend/Vanilla/DSA",
   ReFlow: "Web/Frontend/Vanilla/ReFlow",
   wordweave: "Web/Frontend/Vanilla/wordweave",
   // its one sitemap lists the games page and the three games in its folders
@@ -55,6 +54,7 @@ const PROJECT_SITEMAPS = {
   "PDF-Splice": "Web/Vue/PDF Splice",
   MIWIM: "Web/Bun/MIWIM",
   MDview: "Web/Frontend/Vanilla/MDview",
+  BetterHome: "Web/PWA/BetterHome",
 };
 
 test("robots.txt names this site's sitemap, then each project site's", () => {

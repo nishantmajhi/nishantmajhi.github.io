@@ -120,7 +120,7 @@ test("within a folder, its own projects come first, then each sub-folder alphabe
   const web = [
     { name: "PDF-Splice", description: "PDF Splice", language: "Vue", fork: false, html_url: "u1" },
     { name: "cscli-api", description: "cscli-api", language: "PHP", fork: false, html_url: "u2" },
-    { name: "DSA", description: "DSA", language: "HTML", fork: false, html_url: "u3" },
+    { name: "ReFlow", description: "ReFlow", language: "HTML", fork: false, html_url: "u3" },
     { name: "eRAS", description: "eRAS", language: "PHP", fork: false, html_url: "u4" },
     { name: "gtree", description: "gtree", language: "C", fork: false, html_url: "u5" },
     { name: "7Seg", description: "7Seg", language: "C", fork: false, html_url: "u6" },
@@ -128,7 +128,7 @@ test("within a folder, its own projects come first, then each sub-folder alphabe
   const page = await visit([reply(200, web)]);
   assert.deepEqual(rowText(page), [
     { label: "C", rows: ["gtree↗", "[GTK]", "7Seg↗"] },
-    { label: "Web", rows: ["[Frontend / Vanilla]", "DSA↗", "[PHP]", "cscli-api↗", "eRAS↗", "[Vue]", "PDF Splice↗"] },
+    { label: "Web", rows: ["[Frontend / Vanilla]", "ReFlow↗", "[PHP]", "cscli-api↗", "eRAS↗", "[Vue]", "PDF Splice↗"] },
   ]);
 });
 
@@ -167,22 +167,33 @@ const FILED_AT = {
   cscli: "Haskell",
   // 2026-12-12, the author: filed by how they are built. No libraries: Vanilla;
   // secret-prompts carries hash-wasm: With Libraries.
-  NekoWeb: "Web/Frontend/Vanilla",
   "Saffa-Sungur": "Web/Frontend/Vanilla",
   "SE-Term-Of-The-Day": "Web/Frontend/Vanilla",
   "secret-prompts": "Web/Frontend/With Libraries",
-  // 2026-12-20, the author: C's Explorer extensions and widgets get folders of their own.
+  // 2026-12-20, the author: C's Explorer extensions get a folder of their own.
   "Live-Server": "C/Windows Context Menu",
   QuickPush: "C/Windows Context Menu",
   RenameToParent: "C/Windows Context Menu",
-  "Intelligent-CopyPaste": "C/Windows Widgets",
-  "Neplai-IME": "C/Windows Widgets",
   // 2026-12-20, the author: a Wails desktop app, filed under Wails.
   Magic_ReWrite: "Wails",
+  // 2026-12-21, the author: C\Windows Widgets became Windows Utilities, and
+  // clipboard_history joined it. BetterHome is a PWA with its own repository;
+  // assignmentwizard no longer is a PWA.
+  "Intelligent-CopyPaste": "C/Windows Utilities",
+  "Neplai-IME": "C/Windows Utilities",
+  clipboard_history: "C/Windows Utilities",
+  BetterHome: "Web/PWA",
+  assignmentwizard: "Web/Frontend/Vanilla",
 };
 
-/* The private repositories of the projects filed under Personal/. */
-const PERSONAL = ["Album", "consultancy", "FraGenesis", "Home", "The-Majhi-Family"];
+/* The repositories of the projects filed under Personal/. DSA and NekoWeb joined on 2026-12-21. */
+const PERSONAL = ["Album", "consultancy", "DSA", "Home", "NekoWeb", "The-Majhi-Family"];
+
+/*
+ * Hidden without being Personal: FraGenesis is kept in Web/PHP, and stays off
+ * the Index for as long as the author has not decided about it.
+ */
+const HIDDEN = [...PERSONAL, "FraGenesis"];
 
 test("renamed and moved projects are filed where the archive keeps them", () => {
   const { repo_categories } = readConfig(readSource("_config.yml"));
@@ -202,18 +213,18 @@ test("QBASIC is gone from the Index: ReportCard is named nowhere", () => {
   assert.ok(!Object.values(repo_categories).some((p) => p.split("/")[0] === "QBASIC"), "no QBASIC heading");
 });
 
-test("the Personal repositories are hidden, and given no folder", () => {
+test("the Personal repositories and FraGenesis are hidden, and given no folder", () => {
   const { hidden_repos, repo_categories } = readConfig(readSource("_config.yml"));
-  for (const repo of PERSONAL) {
+  for (const repo of HIDDEN) {
     assert.ok(hidden_repos.includes(repo), `${repo} is hidden`);
     assert.ok(!(repo in repo_categories), `${repo} has no folder`);
   }
   assert.ok(!Object.values(repo_categories).some((p) => p.split("/")[0] === "Personal"), "no Personal heading");
 });
 
-test("a Personal repository the API returns is not listed", async () => {
-  const personal = PERSONAL.map((name) => ({ name, description: name, language: "PHP", fork: false, html_url: name }));
-  const page = await visit([reply(200, [...personal, REPOS[0]])]);
+test("a hidden repository the API returns is not listed", async () => {
+  const hidden = HIDDEN.map((name) => ({ name, description: name, language: "PHP", fork: false, html_url: name }));
+  const page = await visit([reply(200, [...hidden, REPOS[0]])]);
   assert.deepEqual(rowText(page), [{ label: "Android", rows: ["[React Native]", "Expense splitter↗"] }]);
 });
 
