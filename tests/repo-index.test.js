@@ -184,20 +184,19 @@ const FILED_AT = {
   clipboard_history: "C/Windows Utilities",
   BetterHome: "Web/PWA",
   assignmentwizard: "Web/Frontend/Vanilla",
+  // 2026-12-21, the author: public, and kept beside eRAS.
+  FraGenesis: "Web/PHP",
 };
 
 /* The repositories of the projects filed under Personal/. DSA and NekoWeb joined on 2026-12-21. */
 const PERSONAL = ["Album", "consultancy", "DSA", "Home", "NekoWeb", "The-Majhi-Family"];
 
-/*
- * Hidden without being Personal: FraGenesis is kept in Web/PHP, and stays off
- * the Index for as long as the author has not decided about it.
- */
-const HIDDEN = [...PERSONAL, "FraGenesis"];
-
 test("renamed and moved projects are filed where the archive keeps them", () => {
-  const { repo_categories } = readConfig(readSource("_config.yml"));
-  for (const [repo, path] of Object.entries(FILED_AT)) assert.equal(repo_categories[repo], path, repo);
+  const { hidden_repos, repo_categories } = readConfig(readSource("_config.yml"));
+  for (const [repo, path] of Object.entries(FILED_AT)) {
+    assert.equal(repo_categories[repo], path, repo);
+    assert.ok(!hidden_repos.includes(repo), `${repo} is not hidden`);
+  }
 });
 
 test("the old names of renamed repositories are gone", () => {
@@ -213,18 +212,18 @@ test("QBASIC is gone from the Index: ReportCard is named nowhere", () => {
   assert.ok(!Object.values(repo_categories).some((p) => p.split("/")[0] === "QBASIC"), "no QBASIC heading");
 });
 
-test("the Personal repositories and FraGenesis are hidden, and given no folder", () => {
+test("the Personal repositories are hidden, and given no folder", () => {
   const { hidden_repos, repo_categories } = readConfig(readSource("_config.yml"));
-  for (const repo of HIDDEN) {
+  for (const repo of PERSONAL) {
     assert.ok(hidden_repos.includes(repo), `${repo} is hidden`);
     assert.ok(!(repo in repo_categories), `${repo} has no folder`);
   }
   assert.ok(!Object.values(repo_categories).some((p) => p.split("/")[0] === "Personal"), "no Personal heading");
 });
 
-test("a hidden repository the API returns is not listed", async () => {
-  const hidden = HIDDEN.map((name) => ({ name, description: name, language: "PHP", fork: false, html_url: name }));
-  const page = await visit([reply(200, [...hidden, REPOS[0]])]);
+test("a Personal repository the API returns is not listed", async () => {
+  const personal = PERSONAL.map((name) => ({ name, description: name, language: "PHP", fork: false, html_url: name }));
+  const page = await visit([reply(200, [...personal, REPOS[0]])]);
   assert.deepEqual(rowText(page), [{ label: "Android", rows: ["[React Native]", "Expense splitter↗"] }]);
 });
 

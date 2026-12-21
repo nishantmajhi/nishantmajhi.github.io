@@ -75,8 +75,8 @@ falls back to a heading for its language, after the folders:
 A row reads as the repository's description, or its name if it has none.
 The tally above the list counts the repositories and headings shown.
 
-`hidden_repos` holds this site, other meta repositories, the ones filed under
-`Personal/`, and FraGenesis. It only hides them from this page: the API still
+`hidden_repos` holds this site, other meta repositories, and the private ones
+filed under `Personal/`. It only hides them from this page: the API still
 lists any that are public, to anyone who asks.
 
 GitHub allows 60 unauthenticated API requests an hour from each IP address,

@@ -22,10 +22,9 @@ sections after it record earlier passes, when the site had twelve projects.
 - **The Index follows the archive's folders**: BetterHome under Web/PWA,
   assignmentwizard under Web/Frontend/Vanilla, and clipboard_history,
   Intelligent-CopyPaste and Neplai-IME under C/Windows Utilities.
+- **FraGenesis is public**, no longer hidden, and listed under Web/PHP.
 - **DSA and NekoWeb are private** and kept in `Personal/`: both are hidden,
   and DSA, which has no site any more, leaves `robots.txt`.
-- **FraGenesis stays hidden** although it is kept in `Web/PHP`: the author is
-  still deciding about it. The tests hold it apart from the Personal ones.
 
 | | Before | After |
 | --- | --- | --- |

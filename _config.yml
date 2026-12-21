@@ -14,7 +14,6 @@ hidden_repos:
   - nishantmajhi.github.io
   - Home
   - consultancy
-  - FraGenesis
   - DSA
   - NekoWeb
 
@@ -110,6 +109,7 @@ repo_categories:
   Crepuscule-Slog: "Web/Node"
   cscli-api: "Web/PHP"
   eRAS: "Web/PHP"
+  FraGenesis: "Web/PHP"
   BetterHome: "Web/PWA"
   Translucent-Kanban: "Web/React"
   Icon-Forge: "Web/Svelte"
