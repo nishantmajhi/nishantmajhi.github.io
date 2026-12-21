@@ -6,6 +6,33 @@ the record of both passes, newest first, and of the author's 2026-12-09
 update merged on top. The first review's checklist is at the bottom, marked
 off.
 
+## BetterHome's own repository, and the Index as of 2026-12-21
+
+On `main`. This section supersedes anything below that it contradicts: the
+sections after it record earlier passes, when the site had twelve projects.
+
+- **Works has eleven projects.** BetterHome, an installable app since the
+  author's update of 2026-12-20, is a project in `Web/PWA` with its own
+  repository, published at the same address by its own Pages workflow. Its
+  folder, Works entry, thumbnail and tests are gone from here; `robots.txt`
+  names its sitemap.
+- **The odd number needs no styling.** The eleventh work sits alone in the
+  left column, beside the thread, at 1100 × 530 and 1920 × 950; on a phone the
+  list is one column. Checked in Chrome before and after.
+- **The Index follows the archive's folders**: BetterHome under Web/PWA,
+  assignmentwizard under Web/Frontend/Vanilla, and clipboard_history,
+  Intelligent-CopyPaste and Neplai-IME under C/Windows Utilities.
+- **DSA and NekoWeb are private** and kept in `Personal/`: both are hidden,
+  and DSA, which has no site any more, leaves `robots.txt`.
+- **FraGenesis stays hidden** although it is kept in `Web/PHP`: the author is
+  still deciding about it. The tests hold it apart from the Personal ones.
+
+| | Before | After |
+| --- | --- | --- |
+| `npm test` | 190 (1 skipped) | 183 pass |
+| `npm run test:browser` | 46 pass | 43 pass |
+| `npm run test:build` | 7 pass | 7 pass |
+
 ## The author's update, merged 2026-12-09
 
 A partial update: by the author's answer only seven folders changed
