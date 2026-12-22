@@ -201,7 +201,7 @@ test("renamed and moved projects are filed where the archive keeps them", () => 
 
 test("the old names of renamed repositories are gone", () => {
   const { repo_categories } = readConfig(readSource("_config.yml"));
-  for (const old of ["docxDiff", "llmctx", "games", "Hostile-Horizon", "Tunnel-Arcade", "torrondola"]) assert.ok(!(old in repo_categories), old);
+  for (const old of ["docxDiff", "llmctx", "MedicineRecognitionSystem---Old", "MedicineRecognitionSystem---New", "games", "Hostile-Horizon", "Tunnel-Arcade", "torrondola"]) assert.ok(!(old in repo_categories), old);
 });
 
 // 2026-12-20, the author: QBASIC leaves the Index, the archive and GitHub.
